@@ -140,10 +140,8 @@ default with mine kept beside it as `monitors.lua.example`, and hardcoded
 `$HOME` paths are rewritten. Nothing is written until it has printed the plan
 and you have agreed to it.
 
-Skip the confirmation and choose what you want:
-
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Triangulation5/.config/main/install.sh | sh -s -- --quickstart
+curl -fsSL https://raw.githubusercontent.com/Triangulation5/.config/main/install.sh | sh
 ```
 ```txt
 --quickstart      core defaults, no questions
