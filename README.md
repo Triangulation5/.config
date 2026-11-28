@@ -140,9 +140,6 @@ default with mine kept beside it as `monitors.lua.example`, and hardcoded
 `$HOME` paths are rewritten. Nothing is written until it has printed the plan
 and you have agreed to it.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/Triangulation5/.config/main/install.sh | sh
-```
 ```txt
 --quickstart      core defaults, no questions
 --full            also install the daily apps (nautilus, firefox, yazi and its helpers, mpd, ncmpcpp, btop)
