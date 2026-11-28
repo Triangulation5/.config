@@ -2,3 +2,4 @@
   (and saving more than just ~/.config).
 
 - Save wireguard, and vpn configurations before switching over.
+- Switch to Gentoo next month
