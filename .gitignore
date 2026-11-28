@@ -52,6 +52,7 @@ __pycache__/
 emacs/
 
 # Local OpenCode service secret
+opencode/
 opencode/service.json
 
 # Rust build artifacts and local Cargo caches
