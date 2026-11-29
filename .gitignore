@@ -17,6 +17,8 @@ nwg-panel/
 simple-scan/
 systemd/
 antigravity/
+chess-tui/
+Nibbler/
 
 nautilus/
 sioyek/*.db
