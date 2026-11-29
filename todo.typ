@@ -7,3 +7,6 @@
 - Fix dwmStyle bar workspace switch moving workspace numbers.
 - Allow shell keybinds to be spammed while transforming gracefully.
 - Smooth out keybind picker text and opening.
+
+- Set up chess engine (stockfish 19)
+- chess-tui and Nibbler as UI
