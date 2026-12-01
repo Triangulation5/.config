@@ -1,4 +1,4 @@
-local terminal    = "kitty"
+local terminal    = "kitty --single-instance" 
 local fileManager = "nautilus"
 local browser     = "firefox"
 local quickshell  = "~/.config/scripts/open-surface.sh"
