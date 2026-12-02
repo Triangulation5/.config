@@ -333,6 +333,17 @@ Item {
         return ld.item;
     }
 
+    /** Start first-use compilation from a state-change handler, outside bindings. */
+    function activateSurfaceNow(name) {
+        const ld = _surfaceLoaders[name];
+        if (!ld) {
+            console.warn("Pill: no loader registered for " + name);
+            return;
+        }
+        _surfaceLastOpened[name] = Date.now();
+        ld.activate();
+    }
+
     /** Measured surface width + pad, or the fallback while an async load is in flight. */
     function surfaceWidth(ld, name, pad, fallback) {
         const it = surfaceItem(ld, name);
@@ -851,6 +862,8 @@ Item {
         if (pill.prevSurface.length > 0 && pill.prevSurface !== pill.surface)
             pill.scheduleUnload(pill.prevSurface);
         pill.prevSurface = pill.surface;
+        if (pill.surface.length > 0 && pill.surfaces[pill.surface] !== undefined)
+            pill.activateSurfaceNow(pill.surface);
     }
 
     /**
@@ -889,15 +902,6 @@ Item {
 
     onSurfaceOpenChanged: if (surfaceOpen) {
         pinned = false;
-        /**
-         * Activate the target loader imperatively, outside any binding: the
-         * ame/size thunks call surfaceItem() from inside bindings, and an
-         * activate() that flips `loader.active` mid-binding-evaluation used
-         * to re-invalidate the very binding that called it (the benign but
-         * noisy "binding loop on ameSurface" warning on every first open).
-         */
-        if (surfaces[surface] !== undefined)
-            surfaceItem(_surfaceLoaders[surface], surface);
         if (quickHere && ScreenRec.quickChoosing) {
             ScreenRec.quickChoosing = false;
             ScreenRec.quickScreenChoosing = false;
@@ -1868,7 +1872,8 @@ Item {
                  * exactly on this spot at this size — the swap is invisible
                  * and the growing clock reads as one clock, never a ghost.
                  */
-                opacity: 1 - hoverFace.clockHandoff
+                /** The rest face already applies this handoff while a surface closes to rest. */
+                opacity: pill.closeToRest ? 1 : 1 - hoverFace.clockHandoff
             }
             Text {
                 visible: pill.specialView !== ""

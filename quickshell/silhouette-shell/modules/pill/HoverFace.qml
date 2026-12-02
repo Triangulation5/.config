@@ -188,7 +188,8 @@ Item {
     readonly property bool atRestGeometry: Math.abs(host.height - host.restH) <= 1.5
 
     /**
-     * Only a measurement taken at rest geometry is usable. The mapping is into
+     * Only a measurement taken at rest geometry with laid-out clock items is
+     * usable. The mapping is into
      * the hover clock's frame, which *is* the pill, so a capture taken mid-morph
      * stores the rest clock's position against a size the flight does not end at
      * — hover again before the last collapse has finished and the next flight
@@ -198,7 +199,9 @@ Item {
      * where the rest clock sits.
      */
     function captureClockStart() {
-        if (!restClock || !atRestGeometry)
+        if (!restClock || !atRestGeometry
+                || restClock.width <= 0 || restClock.height <= 0
+                || hoverClock.implicitWidth <= 0 || hoverClock.implicitHeight <= 0)
             return;
         const p = restClock.mapToItem(hoverClock, restClock.width / 2, restClock.height / 2);
         if (!isFinite(p.x) || !isFinite(p.y))
@@ -265,6 +268,9 @@ Item {
         }
     }
     Component.onCompleted: {
+        /** Startup begins at rest without an atRestGeometry change to trigger capture. */
+        if (atRestGeometry)
+            Qt.callLater(captureClockStart);
         if (live) {
             captureClockStart()
             calendarStyle.onFaceOpened()

@@ -162,25 +162,22 @@ ShellRoot {
      * keybind scripts skip their hyprctl+jq round trip and a surface open costs
      * one IPC call instead of three process spawns.
      *
-     * Deferred a tick so the IPC dispatch returns before any surface loader
-     * activates: opening a heavy surface never blocks the call that triggered
-     * it. The open/close check runs inside the deferred body, so rapid
-     * toggles still alternate correctly. Closing (Escape/backdrop/hide) stays
-     * immediate.
+     * The state change is immediate, so each IPC toggle sees the latest open
+     * surface even while the pill is morphing. Surface activation is deferred
+     * separately by Pill.surfaceItem(), keeping heavy first opens off the IPC
+     * call's frame.
      */
     function toggleSurface(mon, surface) {
-        Qt.callLater(function() {
-            if (!mon || mon.length === 0)
-                mon = Hyprland.focusedMonitor
-                    ? Hyprland.focusedMonitor.name
-                    : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "");
-            if (root.openMon === mon && root.openSurface === surface) {
-                root.close();
-                return;
-            }
-            root.openMon = mon;
-            root.openSurface = surface;
-        });
+        if (!mon || mon.length === 0)
+            mon = Hyprland.focusedMonitor
+                ? Hyprland.focusedMonitor.name
+                : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "");
+        if (root.openMon === mon && root.openSurface === surface) {
+            root.close();
+            return;
+        }
+        root.openMon = mon;
+        root.openSurface = surface;
     }
 
     /**
