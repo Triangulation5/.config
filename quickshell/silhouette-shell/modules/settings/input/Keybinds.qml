@@ -318,6 +318,14 @@ PillSurface {
         }
     }
 
+    /** Let the pill start its morph before revealing the dense shortcut list. */
+    RevealLatch {
+        id: reveal
+        shown: root.open
+        delay: 70
+        jitter: 0
+    }
+
     Process {
         id: reloadProc
         command: ["setsid", "-f", "sh", "-c", "sleep 0.4; hyprctl reload"]
@@ -340,6 +348,11 @@ PillSurface {
         anchors.left: parent.left
         anchors.right: parent.right
         spacing: 0
+        opacity: root.open && !reveal.ready ? 0 : 1
+
+        Behavior on opacity {
+            NumberAnimation { duration: Motion.fast; easing.type: Motion.easeStandard }
+        }
 
         SurfaceHeader {
             s: root.s
@@ -418,8 +431,21 @@ PillSurface {
                 font.weight: Font.DemiBold
                 font.capitalization: Font.AllLowercase
                 font.letterSpacing: 1 * root.s
+                opacity: root.open && !footerReveal.ready ? 0 : 1
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Motion.fast; easing.type: Motion.easeStandard }
+                }
             }
         }
+    }
+
+    /** Let the shortcuts settle before the navigation hint arrives. */
+    RevealLatch {
+        id: footerReveal
+        shown: root.open
+        delay: 350
+        jitter: 0
     }
 }
 

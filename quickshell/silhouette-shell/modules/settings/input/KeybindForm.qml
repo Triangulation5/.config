@@ -21,6 +21,17 @@ Column {
     function focusName() { nameField.forceActiveFocus(); }
 
     spacing: 10 * surface.s
+    opacity: surface.formOpen ? 1 : 0
+    scale: surface.formOpen ? 1 : 0.985
+    transformOrigin: Item.Center
+
+    Behavior on opacity {
+        NumberAnimation { duration: Motion.fast; easing.type: Motion.easeStandard }
+    }
+
+    Behavior on scale {
+        NumberAnimation { duration: Motion.fast; easing.type: Motion.easeStandard }
+    }
 
     BackHeader {
         s: surface.s
