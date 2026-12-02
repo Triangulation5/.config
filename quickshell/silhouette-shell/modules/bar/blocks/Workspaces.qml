@@ -12,10 +12,11 @@ import qs.modules.bar
  * idle tags are bare dim numbers beside it. Display only — no click handler,
  * because the bar is not a control surface.
  *
- * Every tag keeps the block's padding even though only the lit one draws, so the
- * digits hold their places when the active workspace changes instead of the row
- * shuffling as the block moves; that is also why the row's own spacing is tight,
- * since each tag already carries its padding.
+ * Every tag keeps the block's padding even though only the lit one draws, and
+ * each digit keeps the width it needs at the emphasized weight. That way the
+ * row holds its places when the active workspace changes instead of shuffling;
+ * it is also why the row's own spacing is tight, since each tag already carries
+ * its padding.
  *
  * The numbers come from Workspacerules.byMonitor, not Quickshell's
  * `Hyprland.workspaces` model, which collapses every workspace onto id 0 on the
@@ -59,12 +60,22 @@ Row {
             fill: lit ? BarStyle.accent : "transparent"
             edge: "transparent"
 
+            TextMetrics {
+                id: tagMetrics
+                font.family: Theme.font
+                font.pixelSize: 12 * root.s
+                font.weight: Font.DemiBold
+                text: String(modelData)
+            }
+
             Text {
                 text: modelData
                 color: lit ? BarStyle.accentInk : BarStyle.dim
                 font.family: Theme.font
                 font.pixelSize: 12 * root.s
                 font.weight: lit ? Font.DemiBold : Font.Normal
+                width: tagMetrics.advanceWidth
+                horizontalAlignment: Text.AlignHCenter
             }
         }
     }
