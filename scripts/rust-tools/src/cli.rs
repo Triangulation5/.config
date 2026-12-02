@@ -36,7 +36,10 @@ pub(crate) enum Commands {
         operation: PackageUpdateOperation,
     },
     #[command(name = "privacy-watch")]
-    PrivacyWatch,
+    PrivacyWatch {
+        #[arg(long)]
+        owner_pid: Option<u32>,
+    },
     #[command(name = "polkit-agent")]
     PolkitAgent {
         #[arg(long)]

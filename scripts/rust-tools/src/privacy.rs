@@ -3,7 +3,7 @@ use serde_json::{Deserializer, Value};
 use std::{
     collections::{BTreeSet, HashMap},
     io::{self, BufReader, Write},
-    os::unix::process::CommandExt,
+    os::unix::process::{parent_id, CommandExt},
     process::{Command, Stdio},
 };
 
@@ -12,6 +12,7 @@ const SIGTERM: i32 = 15;
 
 extern "C" {
     fn prctl(option: i32, arg2: usize, arg3: usize, arg4: usize, arg5: usize) -> i32;
+    fn getppid() -> i32;
 }
 
 #[derive(Default, PartialEq, Eq, Serialize)]
@@ -200,7 +201,18 @@ fn apply_batch(
     }
 }
 
-pub(crate) fn watch() -> Result<(), String> {
+pub(crate) fn watch(expected_parent: Option<u32>) -> Result<(), String> {
+    let parent = expected_parent.unwrap_or_else(parent_id);
+    if unsafe { prctl(PR_SET_PDEATHSIG, SIGTERM as usize, 0, 0, 0) } != 0 {
+        return Err(format!(
+            "failed to bind to parent lifetime: {}",
+            io::Error::last_os_error()
+        ));
+    }
+    if unsafe { getppid() as u32 } != parent {
+        return Ok(());
+    }
+
     let mut cmd = Command::new("pw-dump");
     cmd.args(["--monitor", "--no-colors"])
         .stdin(Stdio::null())

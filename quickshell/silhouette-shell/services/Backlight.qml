@@ -44,7 +44,7 @@ Singleton {
 
     Process {
         id: rustProc
-        command: [root.watcherRunner, "backlight-watch"]
+        command: [root.watcherRunner, "backlight-watch", "--owner-pid", String(Quickshell.processId)]
         running: root.useRust
         stdout: SplitParser {
             onRead: (line) => root.applyPctLine(line)

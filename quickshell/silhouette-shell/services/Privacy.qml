@@ -338,7 +338,7 @@ Singleton {
      */
     Process {
         id: rustWatcher
-        command: [root.rustBin, "privacy-watch"]
+        command: [root.rustBin, "privacy-watch", "--owner-pid", String(Quickshell.processId)]
         running: root.needsProbe && root.useRust
 
         stdout: SplitParser {

@@ -83,4 +83,6 @@ if "$qs_bin" -c "$name" ipc show >/dev/null 2>&1; then
     exit 0
 fi
 
+# `-d` may give Quickshell a different PID from this launcher, so persistent
+# helper processes receive the actual Quickshell PID from `Quickshell.processId`.
 exec "$qs_bin" -p "$shell_dir" "$@"

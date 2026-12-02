@@ -1,6 +1,6 @@
 use std::{
     env,
-    ffi::OsString,
+    ffi::{c_char, c_void, OsString},
     fs,
     os::unix::ffi::OsStrExt,
     path::{Path, PathBuf},
@@ -15,9 +15,9 @@ const O_CLOEXEC: i32 = 0o2000000;
 extern "C" {
     fn kill(pid: i32, sig: i32) -> i32;
     fn getuid() -> u32;
-    fn open(pathname: *const u8, flags: i32) -> i32;
-    fn openat(dirfd: i32, pathname: *const u8, flags: i32) -> i32;
-    fn read(fd: i32, buf: *mut u8, count: usize) -> isize;
+    fn open(pathname: *const c_char, flags: i32, ...) -> i32;
+    fn openat(dirfd: i32, pathname: *const c_char, flags: i32, ...) -> i32;
+    fn read(fd: i32, buf: *mut c_void, count: usize) -> isize;
     fn close(fd: i32) -> i32;
 }
 
@@ -100,11 +100,11 @@ fn read_proc_leaf<'a>(
     // SAFETY: `path_buf` is NUL-terminated in-bounds, `out_buf` is valid writable
     // memory for `out_buf.len()` bytes, and `fd` is closed before returning.
     unsafe {
-        let fd = openat(proc_dfd, path_buf.as_ptr(), O_RDONLY | O_CLOEXEC);
+        let fd = openat(proc_dfd, path_buf.as_ptr().cast(), O_RDONLY | O_CLOEXEC);
         if fd < 0 {
             return None;
         }
-        let n = read(fd, out_buf.as_mut_ptr(), out_buf.len());
+        let n = read(fd, out_buf.as_mut_ptr().cast(), out_buf.len());
         let _ = close(fd);
         if n <= 0 {
             return None;
@@ -121,10 +121,7 @@ pub(crate) fn find_pids_by_name(exact_name: &str) -> Vec<u32> {
 
     // SAFETY: `c"/proc"` is a static NUL-terminated C string.
     let proc_fd = unsafe {
-        open(
-            c"/proc".as_ptr().cast::<u8>(),
-            O_RDONLY | O_DIRECTORY | O_CLOEXEC,
-        )
+        open(c"/proc".as_ptr(), O_RDONLY | O_DIRECTORY | O_CLOEXEC)
     };
     if proc_fd < 0 {
         return out;
@@ -178,10 +175,7 @@ pub(crate) fn any_cmdline_matches(expected: &[&str]) -> bool {
     let self_pid = std::process::id();
     // SAFETY: `c"/proc"` is a static NUL-terminated C string.
     let proc_fd = unsafe {
-        open(
-            c"/proc".as_ptr().cast::<u8>(),
-            O_RDONLY | O_DIRECTORY | O_CLOEXEC,
-        )
+        open(c"/proc".as_ptr(), O_RDONLY | O_DIRECTORY | O_CLOEXEC)
     };
     if proc_fd < 0 {
         return false;

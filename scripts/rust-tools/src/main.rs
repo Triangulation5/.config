@@ -85,7 +85,7 @@ fn main() {
             serde_json::to_writer(io::stdout(), &updates::run(operation)).is_ok()
                 && io::stdout().write_all(b"\n").is_ok()
         }
-        Commands::PrivacyWatch => privacy::watch().map_or_else(
+        Commands::PrivacyWatch { owner_pid } => privacy::watch(owner_pid).map_or_else(
             |error| {
                 eprintln!("privacy-watch: {error}");
                 false

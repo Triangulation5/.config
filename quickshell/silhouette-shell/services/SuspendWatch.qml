@@ -53,7 +53,7 @@ Singleton {
 
     Process {
         id: rustMon
-        command: [root.watcherRunner, "logind-watch"]
+        command: [root.watcherRunner, "logind-watch", "--owner-pid", String(Quickshell.processId)]
         running: root.useRust
         stdout: SplitParser {
             onRead: (line) => {
