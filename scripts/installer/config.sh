@@ -13,6 +13,8 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/silhouette-install"
 # The screenshot tool lives in its own repo and ships its own installer.
 # SILHOUETTE_RISHOT_URL exists so the stage can be tested without the network.
 RISHOT_URL="${SILHOUETTE_RISHOT_URL:-https://raw.githubusercontent.com/Gakuseei/rishot/main/install.sh}"
+RUSTUP_URL="${SILHOUETTE_RUSTUP_URL:-https://sh.rustup.rs}"
+NIBBLER_INSTALL_URL="${SILHOUETTE_NIBBLER_INSTALL_URL:-https://raw.githubusercontent.com/rooklift/nibbler/master/files/scripts/install.sh}"
 
 # Top-level entries in the repo that belong in ~/.config. install.sh and
 # scripts/ are here on purpose: the installer lives in ~/.config too, so a
@@ -56,7 +58,8 @@ NO_DEPS=0
 SRC_OVERRIDE=""
 # Questions the installer can ask. Empty means "not decided yet": ask if
 # there is a terminal, otherwise take the default (core only, portable
-# monitors, no rishot, no RetroArch, no GRUB theme, Sioyek yes, keep the shell).
+# monitors, no rishot, no RetroArch, no GRUB theme, no chess tools, Sioyek yes,
+# keep the shell).
 # A flag answers the
 # question in advance.
 FULL=""
@@ -70,6 +73,8 @@ WANT_GRUB_THEME=""
 GRUB_PROFILE=""
 WANT_PI_HARNESS=""
 WANT_OLLAMA=""
+WANT_RUSTUP=""
+WANT_CHESS=""
 # Terminal: kitty (default, always installed as a core package) | st (also
 # builds the author's custom Simple Terminal). Empty means undecided.
 TERMINAL_CHOICE=""

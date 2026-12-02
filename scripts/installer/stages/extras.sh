@@ -375,6 +375,173 @@ stage_ollama() {
     return "$ST_OK"
 }
 
+# ---- Rust toolchain ------------------------------------------------------------
+# Download the official installer completely before executing it, so a failed
+# transfer cannot run a truncated script. Rustup installs into the user's home.
+stage_rustup() {
+    local tmp rc=0
+
+    if [ "$WANT_RUSTUP" != "1" ]; then
+        STAGE_DETAIL="not requested"
+        return "$ST_SKIP"
+    fi
+    if [ "$DRY_RUN" = "1" ]; then
+        if [ "$ASSUME_YES" = "1" ]; then
+            would_do run "curl --proto '=https' --tlsv1.2 -fsSL $RUSTUP_URL | sh -s -- -y"
+        else
+            would_do run "curl --proto '=https' --tlsv1.2 -fsSL $RUSTUP_URL | sh"
+        fi
+        STAGE_DETAIL="Rust toolchain"
+        return "$ST_OK"
+    fi
+    if ! command -v curl >/dev/null 2>&1; then
+        err "curl is needed to fetch the rustup installer"
+        return "$ST_FAIL"
+    fi
+
+    tmp="$(mktemp)" || { err "could not create a temporary file"; return "$ST_FAIL"; }
+    temp_register "$tmp"
+
+    note "downloading the rustup installer from $RUSTUP_URL"
+    if ! curl --proto '=https' --tlsv1.2 -fsSL --retry 2 -o "$tmp" -- "$RUSTUP_URL"; then
+        err "could not download the rustup installer"
+        return "$ST_FAIL"
+    fi
+    if [ ! -s "$tmp" ]; then
+        err "the rustup installer downloaded empty"
+        return "$ST_FAIL"
+    fi
+
+    OUTSIDE_TXN_CHANGES=1
+    note "running the rustup installer for your user"
+    local -a args=()
+    if [ "$ASSUME_YES" = "1" ]; then
+        args+=("-y")
+    fi
+    if tty_available; then
+        sh "$tmp" "${args[@]}" < /dev/tty || rc=$?
+    else
+        sh "$tmp" "${args[@]}" < /dev/null || rc=$?
+    fi
+    if [ "$rc" -ne 0 ]; then
+        err "the rustup installer exited with status $rc"
+        return "$ST_FAIL"
+    fi
+
+    if [ -d "${HOME:-}/.cargo/bin" ]; then
+        PATH="${HOME}/.cargo/bin:$PATH"
+        export PATH
+    fi
+    STAGE_DETAIL="installed; open a new shell to use Rust"
+    return "$ST_OK"
+}
+
+# ---- chess tools ---------------------------------------------------------------
+# chess-tui is installed from crates.io; Nibbler uses its documented Linux
+# installer. Both are opt-in, and neither installs a chess engine.
+stage_chess() {
+    local tmp rc=0 saved_rustup wrapper="" doas_path
+
+    if [ "$WANT_CHESS" != "1" ]; then
+        STAGE_DETAIL="not requested"
+        return "$ST_SKIP"
+    fi
+    if [ "$DRY_RUN" = "1" ]; then
+        if ! command -v cargo >/dev/null 2>&1 && [ ! -x "${HOME:-}/.cargo/bin/cargo" ]; then
+            would_do run "curl --proto '=https' --tlsv1.2 -fsSL $RUSTUP_URL | sh"
+        fi
+        would_do run "cargo install chess-tui"
+        would_do run "curl --proto '=https' --tlsv1.2 -fsSL $NIBBLER_INSTALL_URL | bash"
+        STAGE_DETAIL="chess-tui and Nibbler; install a UCI engine separately"
+        return "$ST_OK"
+    fi
+    if [ "$(uname -s 2>/dev/null)" != "Linux" ]; then
+        err "the Nibbler installer is Linux-only"
+        return "$ST_FAIL"
+    fi
+    case "$(uname -m 2>/dev/null)" in
+        x86_64|amd64) ;;
+        *) err "Nibbler's prebuilt Linux installer supports x86_64 only"; return "$ST_FAIL" ;;
+    esac
+    if ! command -v curl >/dev/null 2>&1; then
+        err "curl is needed to fetch the chess tools"
+        return "$ST_FAIL"
+    fi
+    if ! command -v unzip >/dev/null 2>&1; then
+        err "unzip is needed by the Nibbler installer; install it and re-run with --with-chess"
+        return "$ST_FAIL"
+    fi
+    if [ "$(id -u 2>/dev/null || echo 1)" -ne 0 ] \
+        && ! command -v sudo >/dev/null 2>&1 \
+        && ! command -v doas >/dev/null 2>&1; then
+        err "Nibbler's installer needs root privilege; install sudo or doas and re-run with --with-chess"
+        return "$ST_FAIL"
+    fi
+
+    if [ -x "${HOME:-}/.cargo/bin/cargo" ]; then
+        PATH="${HOME}/.cargo/bin:$PATH"
+        export PATH
+    fi
+    if ! command -v cargo >/dev/null 2>&1; then
+        saved_rustup="$WANT_RUSTUP"
+        WANT_RUSTUP=1
+        stage_rustup || rc=$?
+        WANT_RUSTUP="$saved_rustup"
+        if [ "$rc" -ne 0 ]; then
+            err "Rust setup is required to install chess-tui"
+            return "$ST_FAIL"
+        fi
+    fi
+
+    OUTSIDE_TXN_CHANGES=1
+    if ! progress_run "Installing chess-tui" cargo install chess-tui; then
+        err "cargo could not install chess-tui"
+        return "$ST_FAIL"
+    fi
+
+    tmp="$(mktemp)" || { err "could not create a temporary file"; return "$ST_FAIL"; }
+    temp_register "$tmp"
+    note "downloading Nibbler's Linux installer from $NIBBLER_INSTALL_URL"
+    if ! curl --proto '=https' --tlsv1.2 -fsSL --retry 2 -o "$tmp" -- "$NIBBLER_INSTALL_URL"; then
+        err "could not download the Nibbler installer"
+        return "$ST_FAIL"
+    fi
+    if [ ! -s "$tmp" ]; then
+        err "the Nibbler installer downloaded empty"
+        return "$ST_FAIL"
+    fi
+
+    if [ "$(id -u 2>/dev/null || echo 1)" -eq 0 ]; then
+        wrapper="$(mktemp -d)" || { err "could not create a sudo compatibility wrapper"; return "$ST_FAIL"; }
+        temp_register "$wrapper"
+        printf '#!/bin/sh\nexec "$@"\n' > "$wrapper/sudo" || return "$ST_FAIL"
+        chmod +x "$wrapper/sudo" || return "$ST_FAIL"
+    elif ! command -v sudo >/dev/null 2>&1; then
+        wrapper="$(mktemp -d)" || { err "could not create a sudo compatibility wrapper"; return "$ST_FAIL"; }
+        temp_register "$wrapper"
+        printf '#!/bin/sh\nexec doas "$@"\n' > "$wrapper/sudo" || return "$ST_FAIL"
+        chmod +x "$wrapper/sudo" || return "$ST_FAIL"
+    fi
+
+    note "running Nibbler's installer (it installs under /opt and creates system launcher entries)"
+    if [ "$ASSUME_YES" = "1" ] && [ -d /opt/nibbler ]; then
+        printf 'y\n' | PATH="${wrapper:+$wrapper:}$PATH" bash "$tmp" || rc=$?
+    elif tty_available; then
+        PATH="${wrapper:+$wrapper:}$PATH" bash "$tmp" < /dev/tty || rc=$?
+    else
+        PATH="${wrapper:+$wrapper:}$PATH" bash "$tmp" < /dev/null || rc=$?
+    fi
+    if [ "$rc" -ne 0 ]; then
+        err "the Nibbler installer exited with status $rc"
+        return "$ST_FAIL"
+    fi
+
+    note "Install a UCI chess engine separately. Stockfish is one option: https://stockfishchess.org/"
+    note "You can also use another compatible engine, such as Leela Chess Zero."
+    STAGE_DETAIL="chess-tui and Nibbler installed; chess engine is separate"
+    return "$ST_OK"
+}
+
 # ---- custom Simple Terminal (st) ----------------------------------------------
 # Cloned to ST_DIR and built with make; `make install` needs root. kitty stays
 # installed (the deployed configs use it); st is an extra choice.

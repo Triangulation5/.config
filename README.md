@@ -146,12 +146,18 @@ and you have agreed to it.
 --no-deps         skip the package step, just deploy the configs
 --dry-run         walk the whole flow and change nothing
 --yes             assume yes for every prompt
+--with-rustup     optionally install Rust with rustup (off by default)
+--with-chess      optionally install chess-tui and Nibbler (off by default)
 --keep-monitors   deploy my monitor layout as-is instead of the portable default
 --dir PATH        clone and deploy somewhere other than the default
 --source PATH     deploy from a clone you already have, no fetching
 --ref REF         branch or tag to fetch, instead of `main`
 --help            the same list, from the script itself
 ```
+
+The optional chess tools are interfaces, not engines. Install a UCI-compatible
+engine separately to play or analyze against one; [Stockfish](https://stockfishchess.org/)
+is one choice, and [Leela Chess Zero](https://lczero.org/) is another.
 
 Quickshell is the one dependency most distros do not ship in their main repos.
 On Fedora: `sudo dnf copr enable errornointernet/quickshell && sudo dnf install

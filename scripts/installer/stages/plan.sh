@@ -7,7 +7,7 @@
 # terminal (or --yes) a question takes its default.
 
 stage_plan() {
-    local rc=0 termline pkgline monline rishotline shellline retroline sioyekline grubline piharnessline ollamaline assetline cur
+    local rc=0 termline pkgline monline rishotline shellline retroline sioyekline grubline piharnessline ollamaline rustupline chessline assetline cur
 
     if interactive; then
         say ""
@@ -150,6 +150,27 @@ stage_plan() {
             fi
         fi
 
+        if [ -z "$WANT_RUSTUP" ]; then
+            section "Rustup"
+            note "Rustup installs the Rust toolchain for your user using $RUSTUP_URL."
+            if ask_yn "    Install Rust with rustup?" n; then
+                WANT_RUSTUP=1
+            else
+                WANT_RUSTUP=0
+            fi
+        fi
+
+        if [ -z "$WANT_CHESS" ]; then
+            section "Chess tools"
+            note "Installs chess-tui and Nibbler; chess-tui uses Rust, installed with rustup if needed."
+            note "Nibbler's Linux installer needs sudo or doas. Neither tool includes a chess engine."
+            if ask_yn "    Install the chess tools?" n; then
+                WANT_CHESS=1
+            else
+                WANT_CHESS=0
+            fi
+        fi
+
         if [ "$DRY_RUN" != "1" ]; then
             select_assets
         fi
@@ -165,6 +186,8 @@ stage_plan() {
     : "${GRUB_PROFILE:=1080p}"
     : "${WANT_PI_HARNESS:=0}"
     : "${WANT_OLLAMA:=0}"
+    : "${WANT_RUSTUP:=0}"
+    : "${WANT_CHESS:=0}"
     : "${TERMINAL_CHOICE:=kitty}"
     : "${SHELL_CHOICE:=keep}"
 
@@ -214,6 +237,14 @@ stage_plan() {
     fi
     if [ "$WANT_PI_HARNESS" = "1" ]; then piharnessline="yes, installs pi agent harness, extensions, and skills"; else piharnessline="no"; fi
     if [ "$WANT_OLLAMA" = "1" ]; then ollamaline="yes, runs Ollama installer and model selector"; else ollamaline="no"; fi
+    if [ "$WANT_RUSTUP" = "1" ]; then
+        rustupline="yes, installs Rust using rustup"
+    elif [ "$WANT_CHESS" = "1" ]; then
+        rustupline="if needed to install chess-tui"
+    else
+        rustupline="no"
+    fi
+    if [ "$WANT_CHESS" = "1" ]; then chessline="yes, installs chess-tui and Nibbler"; else chessline="no"; fi
     if [ "$TERMINAL_CHOICE" = "st" ]; then
         termline="kitty (core) plus custom st from $ST_REPO_URL, built into ~/Projects/st and installed with make (not part of the rollback)"
     else
@@ -243,6 +274,11 @@ stage_plan() {
     note "grub theme $grubline"
     note "pi harness $piharnessline"
     note "ollama     $ollamaline"
+    note "rustup     $rustupline"
+    note "chess      $chessline"
+    if [ "$WANT_CHESS" = "1" ]; then
+        note "           install a UCI chess engine separately, e.g. Stockfish: https://stockfishchess.org/"
+    fi
     note "rishot     $rishotline"
     note "assets     $assetline"
     note "safety     every path is saved to $BACKUP_DIR before it changes;"

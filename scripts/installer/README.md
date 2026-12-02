@@ -47,6 +47,7 @@ functions and data only; nothing runs until `main` in `install.sh` does.
               Apply selected appearance settings
     required  Commit transaction
     optional  Install rishot, Install Flatpak apps (Sioyek, RetroArch), Install GRUB theme,
+              Install Pi harness, Install Ollama, Install Rustup, Install chess tools,
               Check runtime tools, Check init system, Check shell
 
 "Review plan" asks every question first, so the plan that is confirmed is the

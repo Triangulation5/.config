@@ -38,6 +38,11 @@ Questions (asked on a terminal; a flag answers the question in advance):
                                  install Pi coding agent harness, extensions, and skills
       --with-ollama / --no-ollama
                                  install Ollama and select local LLM models
+      --with-rustup / --no-rustup
+                                 install Rust using rustup ($RUSTUP_URL)
+      --with-chess / --no-chess
+                                 install chess-tui and Nibbler; chess engines
+                                 such as Stockfish are installed separately
       --shell bash|zsh|keep      install bash or zsh, or keep the shell you have.
                                  Switching your login shell is never done for you:
                                  the steps are printed at the end.
@@ -47,7 +52,8 @@ Run control:
                       final confirmation. It never opts into anything extra:
                       rishot needs --with-rishot, RetroArch --with-retroarch,
                       GRUB theme needs --with-grub-theme, Pi harness needs --with-pi-harness,
-                      Ollama needs --with-ollama, Sioyek is installed
+                      Ollama needs --with-ollama, rustup needs --with-rustup,
+                      chess tools need --with-chess, Sioyek is installed
                       unless --no-sioyek, and your shell is kept unless you pass --shell.
       --quickstart    same as --yes
       --no-deps       skip packages, including Python 3 needed by helper scripts
@@ -110,6 +116,10 @@ parse_args() {
                 case "$TERMINAL_CHOICE" in kitty|st) ;; *) die "--terminal: $TERMINAL_CHOICE is not kitty or st" ;; esac ;;
             --with-ollama)                 WANT_OLLAMA=1 ;;
             --no-ollama)                   WANT_OLLAMA=0 ;;
+            --with-rustup)                 WANT_RUSTUP=1 ;;
+            --no-rustup)                   WANT_RUSTUP=0 ;;
+            --with-chess)                  WANT_CHESS=1 ;;
+            --no-chess)                    WANT_CHESS=0 ;;
             --grub-profile|--eva-profile)
                 GRUB_PROFILE="${2:?--grub-profile needs 720p, 1080p or 1440p}"
                 shift
