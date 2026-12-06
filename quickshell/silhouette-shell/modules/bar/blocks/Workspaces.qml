@@ -9,8 +9,7 @@ import qs.modules.bar
  * Workspace tags: one number per workspace on this monitor, the active one
  * blocked. The lit tag is a flat accent block with the digit in the ink that
  * reads on it — dwm's own blocked tag, squared off rather than rounded — and the
- * idle tags are bare dim numbers beside it. Display only — no click handler,
- * because the bar is not a control surface.
+ * idle tags are bare dim numbers beside it. Clicking a tag focuses its workspace.
  *
  * Every tag keeps the block's padding even though only the lit one draws, and
  * each digit keeps the width it needs at the emphasized weight. That way the
@@ -50,32 +49,47 @@ Row {
          * transparent fill rather than none, which still counts as the chip being
          * on — that is what reserves its padding so the row never shifts.
          */
-        delegate: Chip {
+        delegate: Item {
+            id: tag
+
             required property var modelData
 
             readonly property bool lit: String(modelData) === root.activeName
 
-            s: root.s
-            radius: 0
-            fill: lit ? BarStyle.accent : "transparent"
-            edge: "transparent"
+            width: chip.implicitWidth
+            height: chip.implicitHeight
 
-            TextMetrics {
-                id: tagMetrics
-                font.family: Theme.font
-                font.pixelSize: 12 * root.s
-                font.weight: Font.DemiBold
-                text: String(modelData)
+            Chip {
+                id: chip
+
+                s: root.s
+                radius: 0
+                fill: tag.lit ? BarStyle.accent : "transparent"
+                edge: "transparent"
+
+                TextMetrics {
+                    id: tagMetrics
+                    font.family: Theme.font
+                    font.pixelSize: 12 * root.s
+                    font.weight: Font.DemiBold
+                    text: String(tag.modelData)
+                }
+
+                Text {
+                    text: tag.modelData
+                    color: tag.lit ? BarStyle.accentInk : BarStyle.dim
+                    font.family: Theme.font
+                    font.pixelSize: 12 * root.s
+                    font.weight: tag.lit ? Font.DemiBold : Font.Normal
+                    width: tagMetrics.advanceWidth
+                    horizontalAlignment: Text.AlignHCenter
+                }
             }
 
-            Text {
-                text: modelData
-                color: lit ? BarStyle.accentInk : BarStyle.dim
-                font.family: Theme.font
-                font.pixelSize: 12 * root.s
-                font.weight: lit ? Font.DemiBold : Font.Normal
-                width: tagMetrics.advanceWidth
-                horizontalAlignment: Text.AlignHCenter
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Hyprland.dispatch('hl.dsp.focus({workspace="' + String(tag.modelData) + '"})')
             }
         }
     }

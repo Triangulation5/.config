@@ -2,8 +2,4 @@
   (and saving more than just ~/.config).
 
 - Save wireguard, and vpn configurations before switching over.
-- Switch to Gentoo next month
-
-Add chess framework into installer (chess-tui and Nibbler)
-- Set up chess engine (stockfish 19)
-- chess-tui and Nibbler as UI
+- Switch to Gentoo in a couple days after finalizing credential switching 
