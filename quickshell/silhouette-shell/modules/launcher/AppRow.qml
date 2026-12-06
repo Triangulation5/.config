@@ -110,9 +110,7 @@ Item {
             visible: status === Image.Ready && source != ""
             source: {
                 if (!appRow.entry || !appRow.entry.icon) return "";
-                var ic = appRow.entry.icon;
-                if (appRow.isAppImage && ic.indexOf("/") === 0) return "file://" + ic;
-                return Quickshell.iconPath(ic, true);
+                return AppLauncher.iconSource(appRow.entry.icon);
             }
         }
 

@@ -40,6 +40,15 @@ Singleton {
 
     readonly property int total: allEntries.length
 
+    function iconSource(icon) {
+        if (!icon)
+            return "";
+        var path = String(icon);
+        if (path[0] === "/")
+            return "file://" + path;
+        return Quickshell.iconPath(path, true);
+    }
+
     /** Cached lowercase desktop-id -> icon path map so window rows resolve in O(1). */
     readonly property var windowIconMap: {
         var apps = DesktopEntries.applications.values;
@@ -49,7 +58,7 @@ Singleton {
             if (!a || !a.id || !a.icon)
                 continue;
             var id = a.id.toLowerCase();
-            var icon = Quickshell.iconPath(a.icon, true);
+            var icon = root.iconSource(a.icon);
             if (!icon)
                 continue;
             map[id] = icon;

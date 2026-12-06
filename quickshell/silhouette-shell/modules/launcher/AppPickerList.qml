@@ -331,7 +331,7 @@ Column {
                     asynchronous: true
                     smooth: true
                     visible: status === Image.Ready && source != ""
-                    source: appRow.entry && appRow.entry.icon ? Quickshell.iconPath(appRow.entry.icon, true) : ""
+                    source: appRow.entry && appRow.entry.icon ? AppLauncher.iconSource(appRow.entry.icon) : ""
                 }
 
                 Text {
