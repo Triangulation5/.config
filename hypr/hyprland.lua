@@ -8,4 +8,7 @@ require("modules.layout")
 require("modules.misc")
 require("modules.input")
 require("modules.window-rules")
+require("modules.xwayland")
+
+-- Disabling bloat
 -- require("modules.plugins")
