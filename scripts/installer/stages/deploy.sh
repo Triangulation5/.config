@@ -114,6 +114,39 @@ stage_deploy_configs() {
     return "$ST_OK"
 }
 
+stage_terminal_binding() {
+    local rel="hypr/modules/binds.lua" target
+    target="$(live_path "$rel")"
+
+    if [ "$TERMINAL_CHOICE" = "st" ]; then
+        STAGE_DETAIL="st is the configured default"
+        return "$ST_SKIP"
+    fi
+    if [ ! -f "$target" ] || ! grep -Eq '^local terminal[[:space:]]*=' "$target"; then
+        err "could not find the terminal binding in $rel"
+        return "$ST_FAIL"
+    fi
+    if grep -Fq "local terminal    = \"$TERMINAL_CHOICE\"" "$target"; then
+        STAGE_DETAIL="$TERMINAL_CHOICE already configured"
+        return "$ST_SKIP"
+    fi
+    if [ "$DRY_RUN" = "1" ]; then
+        would_do rewrite "$TERMINAL_CHOICE in $rel"
+        STAGE_DETAIL="$TERMINAL_CHOICE"
+        return "$ST_OK"
+    fi
+    if ! txn_protect "$rel"; then
+        err "could not save $rel before changing its terminal binding"
+        return "$ST_FAIL"
+    fi
+    if ! sed -i -E "s/^local terminal[[:space:]]*=.*/local terminal    = \"$TERMINAL_CHOICE\"/" "$target"; then
+        err "could not set the terminal binding in $rel"
+        return "$ST_FAIL"
+    fi
+    STAGE_DETAIL="$TERMINAL_CHOICE"
+    return "$ST_OK"
+}
+
 # Where a later stage should look for REL. After a real deploy that is the
 # live copy. In a dry run nothing was deployed, so it is the repo's copy: the
 # file the real run would have put there.

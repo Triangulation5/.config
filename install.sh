@@ -522,6 +522,7 @@ main() {
     # The transaction. Everything between begin and commit is undone together.
     stage required "Begin transaction"     stage_txn_begin
     stage required "Deploy configs"        stage_deploy_configs
+    stage required "Apply terminal selection" stage_terminal_binding
     stage required "Rewrite home paths"    stage_home_paths
     stage required "Set script modes"      stage_script_modes
     stage required "Monitor layout"        stage_monitors
@@ -529,7 +530,7 @@ main() {
     stage required "Commit transaction"    stage_txn_commit
 
     # After the commit: a failure here cannot undo the dotfiles.
-    stage optional "Install st terminal"   stage_st
+    stage optional "Install selected terminal" stage_st
     stage optional "Install rishot"        stage_rishot
     stage optional "Install Flatpak apps"  stage_flatpaks
     stage optional "Install GRUB theme"    stage_grub_theme

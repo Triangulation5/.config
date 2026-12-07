@@ -43,12 +43,13 @@ functions and data only; nothing runs until `main` in `install.sh` does.
               Install selected fonts/icons/cursors/GTK dependencies
                                                          (outside the transaction)
     required  Begin transaction
-              Deploy configs, Rewrite home paths, Set script modes, Monitor layout,
-              Apply selected appearance settings
+              Deploy configs, Apply terminal selection, Rewrite home paths,
+              Set script modes, Monitor layout, Apply selected appearance settings
     required  Commit transaction
-    optional  Install rishot, Install Flatpak apps (Sioyek, RetroArch), Install GRUB theme,
-              Install Pi harness, Install Ollama, Install Rustup, Install chess tools,
-              Check runtime tools, Check init system, Check shell
+    optional  Install selected terminal (kitty, ghostty, or st), Install rishot,
+              Install Flatpak apps (Sioyek, RetroArch), Install GRUB theme, Install Pi harness,
+              Install Ollama, Install Rustup, Install chess tools, Check runtime tools,
+              Check init system, Check shell
 
 "Review plan" asks every question first, so the plan that is confirmed is the
 plan that runs.

@@ -9,6 +9,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 
 . "$here/stages/extras.sh"
+. "$here/stages/deps.sh"
+. "$here/packages.sh"
+. "$here/distro.sh"
 
 EVA_DIR="$tmp/Evangelion"
 EVA_REF=v2.1.0
@@ -25,27 +28,67 @@ if eva_fetch_repo; then
     exit 1
 fi
 
-# Test st build dependencies for Fedora and Gentoo
+# Test st build dependencies for Fedora and Gentoo.
 PM=dnf
 fedora_deps="$(st_build_deps)"
-for dep in gcc make libX11-devel libXft-devel fontconfig-devel harfbuzz-devel; do
-    case " $fedora_deps " in
-        *" $dep "*) ;;
-        *) echo "st_build_deps missing $dep for Fedora" >&2; exit 1 ;;
-    esac
-done
+[[ "$fedora_deps" = "gcc libX11-devel libXft-devel libXrender-devel fontconfig-devel make imlib2-devel" ]]
 
 PM=emerge
 gentoo_deps="$(st_build_deps)"
-for atom in sys-devel/gcc dev-build/make x11-libs/libX11 x11-libs/libXft media-libs/fontconfig media-libs/harfbuzz; do
+for atom in sys-devel/gcc dev-build/make x11-libs/libX11 x11-libs/libXft media-libs/fontconfig media-libs/harfbuzz media-libs/imlib2; do
     case " $gentoo_deps " in
         *" $atom "*) ;;
         *) echo "st_build_deps missing $atom for Gentoo" >&2; exit 1 ;;
     esac
 done
 
-# Rustup is opt-in and its selected stage uses HTTPS-only curl options.
+assert_st_dep() {
+    local manager="$1" package="$2" deps
+    PM="$manager"
+    deps="$(st_build_deps)"
+    case " $deps " in
+        *" $package "*) ;;
+        *) echo "st_build_deps missing $package for $manager" >&2; exit 1 ;;
+    esac
+}
+assert_st_dep pacman imlib2
+assert_st_dep apt libimlib2-dev
+assert_st_dep zypper imlib2-devel
+assert_st_dep apk imlib2-dev
+assert_st_dep xbps imlib2-devel
+assert_st_dep pkg imlib2
+assert_st_dep pkg_add imlib2
+assert_st_dep pkgin imlib2
+assert_st_dep brew imlib2
+
+[[ " ${CORE_fedora[*]} " != *" kitty "* ]]
+[[ "$(terminal_package st fedora)" = "" ]]
+[[ "$(terminal_package kitty fedora)" = "kitty" ]]
+[[ "$(terminal_package ghostty fedora)" = "ghostty" ]]
+[[ "$(terminal_package kitty gentoo)" = "x11-terms/kitty" ]]
+[[ "$(terminal_package ghostty gentoo)" = "gui-apps/ghostty" ]]
+
 ST_OK=0
+NO_DEPS=0
+FULL=0
+FAMILY=fedora
+PM=dnf
+SUDO=sudo
+SHELL_CHOICE=keep
+DRY_RUN=1
+TERMINAL_CHOICE=kitty
+dry_run_commands=()
+would_do() { dry_run_commands+=("$2"); }
+stage_packages
+[[ " ${dry_run_commands[*]} " == *" kitty "* ]]
+[[ " ${dry_run_commands[*]} " != *" ghostty "* ]]
+TERMINAL_CHOICE=ghostty
+dry_run_commands=()
+stage_packages
+[[ " ${dry_run_commands[*]} " == *" ghostty "* ]]
+[[ " ${dry_run_commands[*]} " != *" kitty "* ]]
+
+# Rustup is opt-in and its selected stage uses HTTPS-only curl options.
 ST_FAIL=1
 ST_SKIP=2
 DRY_RUN=0
@@ -116,5 +159,18 @@ case "$STAGE_DETAIL" in
     *"install a UCI engine separately"*) ;;
     *) echo "chess plan omitted the separate engine requirement" >&2; exit 1 ;;
 esac
+
+TERMINAL_CHOICE=st
+NO_DEPS=0
+PM=dnf
+SUDO=sudo
+ST_DIR="$tmp/Projects/suckless/st"
+ST_REPO_URL=https://github.com/Triangulation5/st.git
+DRY_RUN=1
+dry_run_commands=()
+stage_st
+[[ " ${dry_run_commands[*]} " == *"gcc libX11-devel libXft-devel libXrender-devel fontconfig-devel make"* ]]
+[[ " ${dry_run_commands[*]} " == *"git clone --depth 1 https://github.com/Triangulation5/st.git $ST_DIR"* ]]
+[[ " ${dry_run_commands[*]} " == *"sudo make -C $ST_DIR clean install"* ]]
 
 printf '%s\n' ok

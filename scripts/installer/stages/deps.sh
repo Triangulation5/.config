@@ -63,7 +63,7 @@ stage_bootstrap_tools() {
 
 stage_packages() {
     local -a pkgs=() skipped=()
-    local p total
+    local p total terminal_pkg
 
     if [ "$NO_DEPS" = "1" ]; then
         STAGE_DETAIL="--no-deps"
@@ -76,6 +76,8 @@ stage_packages() {
         local -n extra="FULL_${FAMILY}"
         pkgs+=("${extra[@]}")
     fi
+    terminal_pkg="$(terminal_package "$TERMINAL_CHOICE" "$FAMILY")"
+    [ -n "$terminal_pkg" ] && pkgs+=("$terminal_pkg")
     case "$SHELL_CHOICE" in
         bash|zsh) pkgs+=("$(shell_package "$SHELL_CHOICE")") ;;
     esac

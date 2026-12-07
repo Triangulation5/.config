@@ -543,21 +543,20 @@ stage_chess() {
 }
 
 # ---- custom Simple Terminal (st) ----------------------------------------------
-# Cloned to ST_DIR and built with make; `make install` needs root. kitty stays
-# installed (the deployed configs use it); st is an extra choice.
+# Cloned to ST_DIR and installed system-wide with make; the install target needs root.
 st_build_deps() {
     case "$PM" in
-        emerge) echo "sys-devel/gcc dev-build/make x11-libs/libX11 x11-libs/libXft media-libs/fontconfig media-libs/harfbuzz media-libs/freetype sys-libs/ncurses" ;;
-        dnf)    echo "gcc make pkgconf-pkg-config libX11-devel libXft-devel fontconfig-devel harfbuzz-devel freetype-devel ncurses" ;;
-        pacman) echo "base-devel gcc make libx11 libxft fontconfig harfbuzz freetype2 ncurses" ;;
-        apt)    echo "build-essential gcc make pkg-config libx11-dev libxft-dev libfontconfig1-dev libharfbuzz-dev libfreetype-dev ncurses-bin" ;;
-        zypper) echo "gcc make pkg-config libX11-devel libXft-devel fontconfig-devel harfbuzz-devel freetype2-devel ncurses-utils" ;;
-        apk)    echo "build-base gcc make pkgconf libx11-dev libxft-dev fontconfig-dev harfbuzz-dev freetype-dev ncurses" ;;
-        xbps)   echo "base-devel gcc make pkg-config libX11-devel libXft-devel fontconfig-devel harfbuzz-devel freetype-devel ncurses" ;;
-        pkg)    echo "gcc gmake pkgconf libX11 libXft fontconfig harfbuzz ncurses" ;;
-        pkg_add) echo "gcc gmake pkgconf libX11 libXft fontconfig harfbuzz" ;;
-        pkgin)  echo "gcc gmake pkg-config libX11 libXft fontconfig harfbuzz ncurses" ;;
-        brew)   echo "gcc make pkg-config fontconfig harfbuzz" ;;
+        emerge) echo "sys-devel/gcc dev-build/make x11-libs/libX11 x11-libs/libXft media-libs/fontconfig media-libs/harfbuzz media-libs/freetype media-libs/imlib2 sys-libs/ncurses" ;;
+        dnf)    echo "gcc libX11-devel libXft-devel libXrender-devel fontconfig-devel make imlib2-devel" ;;
+        pacman) echo "base-devel gcc make libx11 libxft fontconfig harfbuzz freetype2 ncurses imlib2" ;;
+        apt)    echo "build-essential gcc make pkg-config libx11-dev libxft-dev libfontconfig1-dev libharfbuzz-dev libfreetype-dev ncurses-bin libimlib2-dev" ;;
+        zypper) echo "gcc make pkg-config libX11-devel libXft-devel fontconfig-devel harfbuzz-devel freetype2-devel ncurses-utils imlib2-devel" ;;
+        apk)    echo "build-base gcc make pkgconf libx11-dev libxft-dev fontconfig-dev harfbuzz-dev freetype-dev ncurses imlib2-dev" ;;
+        xbps)   echo "base-devel gcc make pkg-config libX11-devel libXft-devel fontconfig-devel harfbuzz-devel freetype-devel ncurses imlib2-devel" ;;
+        pkg)    echo "gcc gmake pkgconf libX11 libXft fontconfig harfbuzz ncurses imlib2" ;;
+        pkg_add) echo "gcc gmake pkgconf libX11 libXft fontconfig harfbuzz imlib2" ;;
+        pkgin)  echo "gcc gmake pkg-config libX11 libXft fontconfig harfbuzz ncurses imlib2" ;;
+        brew)   echo "gcc make pkg-config fontconfig harfbuzz imlib2" ;;
         *)      echo "" ;;
     esac
 }
@@ -566,7 +565,7 @@ stage_st() {
     local deps
 
     if [ "$TERMINAL_CHOICE" != "st" ]; then
-        STAGE_DETAIL="kitty selected"
+        STAGE_DETAIL="$TERMINAL_CHOICE selected"
         return "$ST_SKIP"
     fi
 
@@ -604,9 +603,14 @@ stage_st() {
         fi
     fi
 
+    if [ "$DRY_RUN" != "1" ] && [ "$PM" = "dnf" ] && ! command -v gcc >/dev/null 2>&1; then
+        err "gcc is required to build st but is not installed"
+        return "$ST_FAIL"
+    fi
+
     if [ "$DRY_RUN" = "1" ]; then
         would_do run "git clone --depth 1 $ST_REPO_URL $ST_DIR"
-        would_do run "make -C $ST_DIR && $SUDO make -C $ST_DIR install"
+        would_do run "$SUDO make -C $ST_DIR clean install"
         STAGE_DETAIL="dry run (deps + build)"
         return "$ST_OK"
     fi
@@ -629,11 +633,9 @@ stage_st() {
         return "$ST_FAIL"
     fi
 
-    progress_run "Building st" make -C "$ST_DIR" \
-        || { err "st failed to build (see the log); build deps may be missing"; return "$ST_FAIL"; }
     OUTSIDE_TXN_CHANGES=1
-    priv_run make -C "$ST_DIR" install \
-        || { err "make install failed for st"; return "$ST_FAIL"; }
+    priv_run make -C "$ST_DIR" clean install \
+        || { err "make clean install failed for st"; return "$ST_FAIL"; }
     STAGE_DETAIL="installed to /usr/local/bin/st"
     return "$ST_OK"
 }

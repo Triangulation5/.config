@@ -14,35 +14,35 @@
 # that run this shell; names vary (for example Debian splits dbus-bin and
 # polkitd, while Alpine/OpenRC needs the elogind and OpenRC packages).
 # shellcheck disable=SC2034 # selected through the CORE_${FAMILY} nameref
-CORE_fedora=(hyprland-git quickshell hypridle hyprsunset grim kitty jq curl python3
+CORE_fedora=(hyprland-git quickshell hyprsunset grim jq curl python3
     brightnessctl ddcutil cava playerctl cliphist wl-clipboard libnotify slurp
     NetworkManager neovim bluez upower polkit dbus-tools glib2
     wireplumber xdg-utils ffmpeg ImageMagick python3-dbus xdg-desktop-portal
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
     tmux w3m fastfetch flatpak mpd mpc mpv)
 # shellcheck disable=SC2034
-CORE_arch=(hyprland hypridle hyprsunset grim kitty jq curl python brightnessctl ddcutil cava playerctl
+CORE_arch=(hyprland hyprsunset grim jq curl python brightnessctl ddcutil cava playerctl
     cliphist wl-clipboard libnotify slurp networkmanager neovim bluez upower
     wireplumber xdg-utils ffmpeg imagemagick python-dbus polkit dbus glib2 xdg-desktop-portal
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
     tmux w3m fastfetch flatpak mpd mpc mpv)
 # shellcheck disable=SC2034
-CORE_debian=(hyprland hypridle hyprsunset grim kitty jq curl python3 brightnessctl ddcutil cava playerctl
+CORE_debian=(hyprland hyprsunset grim jq curl python3 brightnessctl ddcutil cava playerctl
     cliphist wl-clipboard libnotify-bin slurp network-manager neovim bluez upower
     wireplumber xdg-utils ffmpeg imagemagick python3-dbus polkitd dbus-bin libglib2.0-bin
     xdg-desktop-portal
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
     tmux w3m fastfetch flatpak mpd mpc mpv)
 # shellcheck disable=SC2034
-CORE_suse=(hyprland hypridle hyprsunset grim kitty jq curl python3 brightnessctl ddcutil cava playerctl
+CORE_suse=(hyprland hyprsunset grim jq curl python3 brightnessctl ddcutil cava playerctl
     cliphist wl-clipboard libnotify-tools slurp NetworkManager neovim bluez upower
     wireplumber xdg-utils ffmpeg ImageMagick python3-dbus-python polkit dbus-1 dbus-1-tools
     glib2-tools xdg-desktop-portal
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
     tmux w3m fastfetch flatpak mpd mpc mpv)
 # shellcheck disable=SC2034
-CORE_gentoo=(gui-wm/hyprland gui-apps/quickshell gui-apps/hypridle gui-apps/hyprsunset
-    gui-apps/grim x11-terms/kitty app-misc/jq
+CORE_gentoo=(gui-wm/hyprland gui-apps/quickshell gui-apps/hyprsunset
+    gui-apps/grim app-misc/jq
     net-misc/curl dev-lang/python app-misc/brightnessctl app-misc/ddcutil
     media-sound/cava media-sound/playerctl app-misc/cliphist
     gui-apps/wl-clipboard x11-libs/libnotify gui-apps/slurp
@@ -54,7 +54,7 @@ CORE_gentoo=(gui-wm/hyprland gui-apps/quickshell gui-apps/hypridle gui-apps/hypr
     app-misc/tmux www-client/w3m app-misc/fastfetch sys-apps/flatpak
     media-sound/mpd media-sound/mpc media-video/mpv)
 # shellcheck disable=SC2034
-CORE_alpine=(hyprland hypridle hyprsunset grim kitty jq curl python3 brightnessctl ddcutil cava playerctl
+CORE_alpine=(hyprland hyprsunset grim jq curl python3 brightnessctl ddcutil cava playerctl
     cliphist wl-clipboard libnotify slurp networkmanager neovim bluez upower
     wireplumber xdg-utils ffmpeg imagemagick py3-dbus polkit-elogind polkit-openrc
     dbus dbus-openrc glib
@@ -62,14 +62,14 @@ CORE_alpine=(hyprland hypridle hyprsunset grim kitty jq curl python3 brightnessc
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
     tmux w3m fastfetch flatpak mpd mpc mpv)
 # shellcheck disable=SC2034
-CORE_void=(hypridle hyprsunset grim kitty jq curl python3 brightnessctl ddcutil cava playerctl
+CORE_void=(hyprsunset grim jq curl python3 brightnessctl ddcutil cava playerctl
     cliphist wl-clipboard libnotify slurp NetworkManager neovim bluez upower
     wireplumber xdg-utils ffmpeg ImageMagick python3-dbus quickshell polkit-elogind dbus glib
     xdg-desktop-portal
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
     tmux w3m fastfetch flatpak mpd mpc mpv)
 # shellcheck disable=SC2034
-CORE_artix=(hyprland hypridle hyprsunset grim kitty jq curl python brightnessctl ddcutil cava playerctl
+CORE_artix=(hyprland hyprsunset grim jq curl python brightnessctl ddcutil cava playerctl
     cliphist wl-clipboard libnotify slurp networkmanager neovim bluez upower
     wireplumber xdg-utils ffmpeg imagemagick python-dbus polkit dbus glib2 xdg-desktop-portal
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
@@ -77,7 +77,7 @@ CORE_artix=(hyprland hypridle hyprsunset grim kitty jq curl python brightnessctl
 # Nothing to guess from. The generic names are listed so the report is concrete
 # and the user can map them to whatever their package manager calls them.
 # shellcheck disable=SC2034
-CORE_unknown=(hyprland quickshell kitty jq curl python3 brightnessctl ddcutil cava
+CORE_unknown=(hyprland quickshell jq curl python3 brightnessctl ddcutil cava
     playerctl cliphist wl-clipboard libnotify slurp networkmanager neovim bluez upower
     wireplumber xdg-utils ffmpeg imagemagick xdg-desktop-portal
     xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
@@ -170,5 +170,14 @@ shell_package() {
         gentoo:bash) printf '%s' "app-shells/bash" ;;
         gentoo:zsh)  printf '%s' "app-shells/zsh" ;;
         *)           printf '%s' "$1" ;;
+    esac
+}
+
+terminal_package() {
+    case "$1:$2" in
+        st:*)       ;;
+        kitty:gentoo) printf '%s' "x11-terms/kitty" ;;
+        ghostty:gentoo) printf '%s' "gui-apps/ghostty" ;;
+        kitty:*|ghostty:*) printf '%s' "$1" ;;
     esac
 }

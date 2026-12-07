@@ -75,8 +75,7 @@ WANT_PI_HARNESS=""
 WANT_OLLAMA=""
 WANT_RUSTUP=""
 WANT_CHESS=""
-# Terminal: kitty (default, always installed as a core package) | st (also
-# builds the author's custom Simple Terminal). Empty means undecided.
+# Terminal choice. Empty means undecided; st is the default.
 TERMINAL_CHOICE=""
 # bash | zsh | keep. NOT called SHELL: that is the user's login shell, which the
 # environment owns. Empty means undecided; the default is keep.
@@ -88,8 +87,8 @@ SIOYEK_ID="com.github.ahrm.sioyek"
 FLATHUB_URL="https://dl.flathub.org/repo/flathub.flatpakrepo"
 
 # Custom Simple Terminal (st), built from source and installed to /usr/local.
-ST_REPO_URL="${SILHOUETTE_ST_URL:-https://github.com/triangulation5/st.git}"
-ST_DIR="${HOME:-}/Projects/st"
+ST_REPO_URL="${SILHOUETTE_ST_URL:-https://github.com/Triangulation5/st.git}"
+ST_DIR="${HOME:-}/Projects/suckless/st"
 
 # Evangelion GRUB theme
 EVA_REPO_URL="${SILHOUETTE_EVA_URL:-https://github.com/Aleph1-9012/Evangelion.git}"

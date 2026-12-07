@@ -48,17 +48,18 @@ stage_plan() {
 
         if [ -z "$TERMINAL_CHOICE" ]; then
             section "Terminal"
-            note "kitty is the default terminal and is always installed (the configs use it)."
-            note "st is the author's custom Simple Terminal (${ST_REPO_URL%.git}),"
-            note "built from source into /usr/local; choosing it installs it alongside kitty."
+            note "Choose one terminal to install. st is the default and builds from"
+            note "${ST_REPO_URL}, with dependencies installed first."
             say ""
-            say "      1) kitty  (default)"
-            say "      2) st     custom Simple Terminal, built from source"
+            say "      1) kitty"
+            say "      2) ghostty"
+            say "      3) st     suckless' Simple Terminal (default)"
             say ""
-            ask_choice "    Select terminal [1-2]? [1]" 1 1 2
+            ask_choice "    Select terminal [1-3]? [3]" 3 1 2 3
             case "$CHOICE" in
-                2) TERMINAL_CHOICE=st ;;
-                *) TERMINAL_CHOICE=kitty ;;
+                1) TERMINAL_CHOICE=kitty ;;
+                2) TERMINAL_CHOICE=ghostty ;;
+                *) TERMINAL_CHOICE=st ;;
             esac
         fi
 
@@ -188,7 +189,7 @@ stage_plan() {
     : "${WANT_OLLAMA:=0}"
     : "${WANT_RUSTUP:=0}"
     : "${WANT_CHESS:=0}"
-    : "${TERMINAL_CHOICE:=kitty}"
+    : "${TERMINAL_CHOICE:=st}"
     : "${SHELL_CHOICE:=keep}"
 
     if [ "$NO_DEPS" = "1" ]; then
@@ -245,11 +246,10 @@ stage_plan() {
         rustupline="no"
     fi
     if [ "$WANT_CHESS" = "1" ]; then chessline="yes, installs chess-tui and Nibbler"; else chessline="no"; fi
-    if [ "$TERMINAL_CHOICE" = "st" ]; then
-        termline="kitty (core) plus custom st from $ST_REPO_URL, built into ~/Projects/st and installed with make (not part of the rollback)"
-    else
-        termline="kitty"
-    fi
+    case "$TERMINAL_CHOICE" in
+        st) termline="st from $ST_REPO_URL, cloned to $ST_DIR; build dependencies installed, then sudo make clean install" ;;
+        *)  termline="$TERMINAL_CHOICE from the distro package manager" ;;
+    esac
     assetline="icon $ICON_THEME; cursor $CURSOR_THEME; GTK $GTK_THEME"
     if [ "${#FONT_CHOICES[@]}" -gt 0 ]; then
         assetline="$assetline; fonts: ${FONT_CHOICES[*]}"

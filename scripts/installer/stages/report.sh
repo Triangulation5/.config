@@ -7,11 +7,12 @@
 # reason.
 stage_report_tools() {
     local -a missing=() tools=(
-        Hyprland hyprctl qs kitty cava playerctl cliphist wl-copy notify-send jq curl
+        Hyprland hyprctl qs cava playerctl cliphist wl-copy notify-send jq curl
         brightnessctl nmcli bluetoothctl upower wpctl python3 slurp tmux w3m fastfetch
         flatpak mpd mpc mpv
     )
     local b
+    tools+=("$TERMINAL_CHOICE")
 
     case "$FAMILY" in
         fedora|arch|debian|suse|gentoo|alpine|void|artix)
