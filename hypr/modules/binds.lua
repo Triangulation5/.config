@@ -18,7 +18,7 @@ hl.bind(mainMod .. " + ALT + F",         hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.pseudo())
 hl.bind("ALT + Q", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/note-inbox.sh --timestamp"))
 
-hl.bind(mainMod .. " + SPACE",     hl.dsp.exec_cmd(quickshell .. " launcher"))
+hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd(quickshell .. " launcher"))
 hl.bind(mainMod .. " + N",         hl.dsp.exec_cmd(quickshell .. " link"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(quickshell .. " calendar"))
 hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/record.sh"))
