@@ -26,8 +26,15 @@ Singleton {
     property string query: ""
     property int selected: 0
 
-    readonly property var allEntries: root.open ? AppLauncher.allEntries : []
-    readonly property int total: root.open ? AppLauncher.total : 0
+    readonly property var allEntries: {
+        if (!root.open)
+            return [];
+        var entries = AppLauncher.allEntries.slice();
+        if (Flags.barEnabled && Flags.barTerminalCommands)
+            entries = entries.concat(BarTerminalCommands.entries);
+        return entries;
+    }
+    readonly property int total: root.allEntries.length
     readonly property var results: {
         if (!root.open)
             return [];
@@ -40,11 +47,29 @@ Singleton {
         target: AppLauncher
         function onAllEntriesChanged() {
             if (root.open)
-                LauncherMatch.sync(AppLauncher.allEntries, root.query, AppLauncher.usage);
+                LauncherMatch.sync(root.allEntries, root.query, AppLauncher.usage);
         }
         function onUsageChanged() {
             if (root.open)
-                LauncherMatch.sync(AppLauncher.allEntries, root.query, AppLauncher.usage);
+                LauncherMatch.sync(root.allEntries, root.query, AppLauncher.usage);
+        }
+    }
+
+    Connections {
+        target: BarTerminalCommands
+        function onEntriesChanged() {
+            if (root.open)
+                LauncherMatch.sync(root.allEntries, root.query, AppLauncher.usage);
+        }
+    }
+
+    Connections {
+        target: Flags
+        function onBarTerminalCommandsChanged() {
+            if (Flags.barTerminalCommands && Flags.barEnabled)
+                BarTerminalCommands.refresh();
+            if (root.open)
+                LauncherMatch.sync(root.allEntries, root.query, AppLauncher.usage);
         }
     }
 
@@ -97,6 +122,10 @@ Singleton {
     }
 
     function launchApp(entry) {
+        if (entry && entry.terminalCommand) {
+            BarTerminalLauncher.launch(entry.command);
+            return;
+        }
         AppLauncher.launch(entry);
     }
 
@@ -105,7 +134,8 @@ Singleton {
         var entry = root.current();
         if (!entry)
             return;
-        AppLauncher.launchAndRecord(entry);
+        AppLauncher.recordUsage(entry);
+        root.launchApp(entry);
         root.hide();
     }
 
@@ -114,7 +144,10 @@ Singleton {
         var text = root.query.trim();
         if (text.length === 0)
             return;
-        Quickshell.execDetached(["sh", "-c", text]);
+        if (Flags.barTerminalCommands)
+            BarTerminalLauncher.launch(["sh", "-lc", text]);
+        else
+            Quickshell.execDetached(["sh", "-c", text]);
         root.hide();
     }
 
@@ -123,7 +156,9 @@ Singleton {
         LauncherMatch.setConsumer("bar", root.open);
         if (root.open) {
             AppLauncher.reloadUsage();
-            LauncherMatch.sync(AppLauncher.allEntries, query, AppLauncher.usage);
+            if (Flags.barEnabled && Flags.barTerminalCommands)
+                BarTerminalCommands.refresh();
+            LauncherMatch.sync(root.allEntries, query, AppLauncher.usage);
         }
     }
 }

@@ -13,6 +13,7 @@ import ast
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -120,6 +121,34 @@ class TestPythonScripts(unittest.TestCase):
         lines = [l.strip() for l in res.stdout.splitlines() if l.strip()]
         self.assertTrue(any(l.startswith("DETECT TEMP ") for l in lines))
         self.assertTrue(any(l.startswith("DETECT GPU ") for l in lines))
+
+    def test_bar_terminal_commands_lists_path_executables_once(self):
+        with tempfile.TemporaryDirectory() as td:
+            first = Path(td) / "first"
+            second = Path(td) / "second"
+            first.mkdir()
+            second.mkdir()
+            (first / "zathura").write_text("#!/bin/sh\n", encoding="utf-8")
+            (first / "zathura").chmod(0o755)
+            (second / "zathura").write_text("#!/bin/sh\n", encoding="utf-8")
+            (second / "zathura").chmod(0o755)
+            (first / "not-executable").write_text("data\n", encoding="utf-8")
+
+            env = os.environ.copy()
+            env["PATH"] = os.pathsep.join((str(first), str(second)))
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "utils" / "launcher" / "commands.py")],
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=5,
+                check=True,
+            )
+
+        self.assertEqual(
+            json.loads(result.stdout),
+            [{"name": "zathura", "path": str(first / "zathura")}],
+        )
 
     def test_portal_capture_cli_validation(self):
         r_help = subprocess.run(

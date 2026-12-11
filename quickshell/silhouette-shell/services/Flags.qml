@@ -172,6 +172,8 @@ Singleton {
      * never share the top edge and the bar does not pay for the pill's tree. /
      */
     property alias barEnabled: adapter.barEnabled
+    /** Add PATH commands to the minimal bar's launcher, using a detected terminal. */
+    property alias barTerminalCommands: adapter.barTerminalCommands
     /** Anchor the minimal bar to the bottom edge instead of the top. */
     property alias barBottom: adapter.barBottom
     /** Minimal bar strip height, in logical px, scaled by uiScale where it draws. */
@@ -599,6 +601,7 @@ Singleton {
             property bool auraShadow: true
             property bool gameMode: false
             property bool barEnabled: false
+            property bool barTerminalCommands: false
             /**
              * Which edge the minimal bar owns. The bar still replaces the pill
              * either way; this only decides whether its band is reserved at the

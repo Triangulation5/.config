@@ -4,6 +4,8 @@ AlignedTimer 1.0 AlignedTimer.qml
 singleton AppLauncher     1.0 AppLauncher.qml
 singleton Backlight       1.0 Backlight.qml
 singleton BarLauncher     1.0 BarLauncher.qml
+singleton BarTerminalCommands 1.0 BarTerminalCommands.qml
+singleton BarTerminalLauncher 1.0 BarTerminalLauncher.qml
 singleton BarPower        1.0 BarPower.qml
 singleton BarLayout       1.0 BarLayout.qml
 singleton BarMode         1.0 BarMode.qml

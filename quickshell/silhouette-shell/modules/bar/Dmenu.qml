@@ -231,14 +231,6 @@ Rectangle {
             }
 
             /** A query nothing matches still has an answer: it can be run as typed. */
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: BarLauncher.results.length === 0 && BarLauncher.query.length > 0
-                text: "no match \u00b7 enter runs it as a command"
-                color: BarStyle.dim
-                font.family: Theme.font
-                font.pixelSize: 12.5 * root.s
-            }
         }
 
         Text {
@@ -256,6 +248,7 @@ Rectangle {
             font.pixelSize: 12 * root.s
             font.features: ({ "tnum": 1 })
             Layout.alignment: Qt.AlignVCenter
+            visible: !Flags.barTerminalCommands
         }
     }
 

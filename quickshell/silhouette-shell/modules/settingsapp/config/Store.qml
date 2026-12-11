@@ -266,6 +266,7 @@ Singleton {
             property bool gameMode: false
             /** -- the minimal bar, mirrored from Flags.qml -- */
             property bool barEnabled: false
+            property bool barTerminalCommands: false
             property bool barBottom: false
             property real barHeight: 35
             property string barStyle: "theme"
@@ -425,7 +426,7 @@ Singleton {
         "eventChime", "eventNotify", "musicViz", "vizStyle", "vizFps", "mediaStyle",
         "auraOn", "auraStrength", "auraShadow",
         "gameMode",
-        "barEnabled", "barBottom", "barHeight", "barStyle", "barChips", "barFontScale",
+        "barEnabled", "barTerminalCommands", "barBottom", "barHeight", "barStyle", "barChips", "barFontScale",
         "nightLightMode", "nightLightTemp", "nightLightOnMin", "nightLightOffMin",
         "pillRestW", "pillRestH", "pillRestCorner", "pillNotchCorner", "pillHoverPad",
         "pillHoverH", "pillMixerH", "pillLauncherW", "pillLauncherH", "pillClipboardW",
