@@ -92,14 +92,14 @@ PillSurface {
         root.finish();
     }
 
-    /** Terminal mode (`$` prefix): run a command inside kitty. */
+    /** Terminal mode (`$` prefix): run a command in the detected terminal. */
     readonly property bool terminalActive: query.length > 1 && query[0] === '$'
     readonly property string terminalCommand: terminalActive ? query.slice(1).trim() : ""
 
     function runInTerminal() {
         if (!root.terminalActive || root.terminalCommand.length === 0)
             return;
-        Quickshell.execDetached(["kitty", "bash", "-c", root.terminalCommand + "; exec $SHELL"]);
+        BarTerminalLauncher.launch(["bash", "-c", root.terminalCommand + "; exec $SHELL"]);
         root.finish();
     }
 

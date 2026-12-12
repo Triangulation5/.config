@@ -27,7 +27,7 @@ This is my `~/.config`. The parts that matter:
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `hypr/`                        | Hyprland config: binds, monitors, env, decoration, rules, and scripts.             |
 | `quickshell/silhouette-shell/` | Custom Quickshell shell with modules, services, and utilities.                     |
-| `nvim/`, `kitty/`, `etc`       | Terminal setup: Kitty, btop, cava, fastfetch, yazi, nvim, tmux, MPD, ncmpcpp, zsh. |
+| `nvim/`, `fastfetch/`, `etc`   | Terminal setup: st, btop, cava, fastfetch, yazi, nvim, tmux, MPD, ncmpcpp, zsh.    |
 | `install.sh`                   | Installation script.                                                               |
 
 ## Where the code comes from
@@ -88,7 +88,7 @@ dialogs land on the pill instead of a bare GTK window, and a nice lock screen.
 
 - WM: Hyprland, configured in Lua
 - Shell UI: Quickshell, config in `quickshell/silhouette-shell`
-- Terminal: kitty
+- Terminal: st (suckless' simple terminal)
 - Shell: zsh
 - Editor: Neovim, config in Lua
 - Files: yazi, with flavors

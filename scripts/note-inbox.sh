@@ -6,9 +6,50 @@ CLASS="note-inbox"
 MARGIN=40          # Minimum distance from usable monitor edges
 CANDIDATES=40      # Random positions to try; the least-overlapping one wins
 
-for cmd in hyprctl jq kitty nvim; do
+for cmd in hyprctl jq nvim; do
     command -v "$cmd" >/dev/null || { echo "missing dependency: $cmd" >&2; exit 1; }
 done
+
+detect_terminal() {
+    local candidate name path
+    for candidate in \
+        "${KITTY_WINDOW_ID:+kitty}" \
+        "${GHOSTTY_RESOURCES_DIR:+ghostty}" \
+        "${ALACRITTY_SOCKET:+alacritty}" \
+        "${TERM_PROGRAM:-}" \
+        "${TERMINAL:-}"; do
+        [[ -n "$candidate" ]] || continue
+        name="${candidate##*/}"
+        name="${name,,}"
+        case "$name" in
+            st|kitty|ghostty|alacritty)
+                path="$(command -v "$candidate" 2>/dev/null)" && { printf '%s\n' "$path"; return 0; }
+                ;;
+        esac
+    done
+
+    case "${TERM:-}" in
+        st-*) candidate=st ;;
+        xterm-kitty) candidate=kitty ;;
+        xterm-ghostty) candidate=ghostty ;;
+        alacritty) candidate=alacritty ;;
+        *) candidate= ;;
+    esac
+    if [[ -n "$candidate" ]]; then
+        path="$(command -v "$candidate" 2>/dev/null)" && { printf '%s\n' "$path"; return 0; }
+    fi
+
+    for candidate in st kitty ghostty alacritty; do
+        path="$(command -v "$candidate" 2>/dev/null)" && { printf '%s\n' "$path"; return 0; }
+    done
+    return 1
+}
+
+TERMINAL_PATH="$(detect_terminal)" || {
+    echo "note-inbox: no supported terminal found (st, kitty, ghostty, alacritty)" >&2
+    exit 1
+}
+TERMINAL_NAME="${TERMINAL_PATH##*/}"
 
 # Run `hyprctl <query> -j` and print only valid JSON. Warnings or other noise
 # that hyprctl prints before the JSON are dropped; if no valid JSON comes back,
@@ -85,12 +126,25 @@ fi
 # Snapshot existing note-inbox windows so we can identify the new one later
 BEFORE="$(hypr clients | jq -c --arg c "$CLASS" '[.[] | select(.class == $c) | .address]')" || exit 1
 
-# Open Neovim in a floating Kitty window.
+# Open Neovim in a floating terminal window.
 # +2 moves the cursor to the blank title line, immediately after "title: ".
-kitty --class "$CLASS" \
-    --override initial_window_width=87c \
-    --override initial_window_height=26c \
-    nvim +2 +startinsert! "$NOTE" &
+case "$TERMINAL_NAME" in
+    st)
+        "$TERMINAL_PATH" -c "$CLASS" -g 87x26 -e nvim +2 +startinsert! "$NOTE" &
+        ;;
+    kitty)
+        "$TERMINAL_PATH" --class "$CLASS" \
+            --override initial_window_width=87c \
+            --override initial_window_height=26c \
+            nvim +2 +startinsert! "$NOTE" &
+        ;;
+    ghostty)
+        "$TERMINAL_PATH" --class="$CLASS" -e nvim +2 +startinsert! "$NOTE" &
+        ;;
+    alacritty)
+        "$TERMINAL_PATH" --class "$CLASS,$CLASS" -e nvim +2 +startinsert! "$NOTE" &
+        ;;
+esac
 
 # Wait for the NEW window (one whose address wasn't in the snapshot)
 WINDOW=""

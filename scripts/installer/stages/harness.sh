@@ -22,6 +22,7 @@ SKILL_DIR="$PI_DIR/skills/commit"
 PDF_SKILL_DIR="$PI_DIR/skills/pdf-reader"
 
 RAW="https://raw.githubusercontent.com/mitsuhiko/agent-stuff/main"
+PI_NOTIFY_EXTENSION="https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/examples/extensions/notify.ts"
 PDF_REPO="https://codeload.github.com/amosblomqvist/pi-config/tar.gz/refs/heads/main"
 
 MODE="${1:-install}"
@@ -44,6 +45,7 @@ optional_packages=(
 
 extensions=(
     "btw"
+    "notify"
 )
 
 # Output
@@ -341,13 +343,20 @@ update_packages() {
 # Extension installation
 
 install_extensions() {
-    info "Installing Mitsuhiko's extensions..."
+    info "Installing Pi extensions..."
 
     mkdir -p "$EXT_DIR"
 
     for extension in "${extensions[@]}"; do
+        local source
+        if [[ "$extension" == "notify" ]]; then
+            source="$PI_NOTIFY_EXTENSION"
+        else
+            source="$RAW/extensions/$extension.ts"
+        fi
+
         download \
-            "$RAW/extensions/$extension.ts" \
+            "$source" \
             "$EXT_DIR/$extension.ts"
     done
 }

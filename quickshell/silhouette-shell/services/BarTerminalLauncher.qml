@@ -23,7 +23,7 @@ Singleton {
         "done",
         "case \"${TERM:-}\" in xterm-kitty) t=kitty;; xterm-ghostty) t=ghostty;; alacritty) t=alacritty;; st-*) t=st;; *) t=;; esac",
         "if [ -n \"$t\" ]; then p=$(command -v \"$t\" 2>/dev/null) && { printf '%s\\n' \"$p\"; exit 0; }; fi",
-        "for t in kitty ghostty alacritty st; do p=$(command -v \"$t\" 2>/dev/null) && { printf '%s\\n' \"$p\"; exit 0; }; done",
+        "for t in st kitty ghostty alacritty; do p=$(command -v \"$t\" 2>/dev/null) && { printf '%s\\n' \"$p\"; exit 0; }; done",
         "exit 127"
     ].join("\n")
 
