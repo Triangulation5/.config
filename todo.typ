@@ -3,3 +3,5 @@
 
 - Save wireguard, and vpn configurations before switching over.
 - Switch to Gentoo in a couple days after finalizing credential switching 
+
+- Optimize Rust scripts to stay fast over time

@@ -3,7 +3,9 @@ use chrono::{Datelike, Local, Timelike};
 use serde_json::Value;
 use std::{
     collections::HashSet,
+    env,
     fs,
+    path::PathBuf,
     process::{Command, Stdio},
     thread,
     time::Duration,
@@ -12,6 +14,114 @@ use std::{
 const CLASS: &str = "note-inbox";
 const MARGIN: i64 = 40;
 const CANDIDATES: usize = 40;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TerminalKind {
+    St,
+    Kitty,
+    Ghostty,
+    Alacritty,
+}
+
+impl TerminalKind {
+    fn as_str(&self) -> &'static str {
+        match self {
+            TerminalKind::St => "st",
+            TerminalKind::Kitty => "kitty",
+            TerminalKind::Ghostty => "ghostty",
+            TerminalKind::Alacritty => "alacritty",
+        }
+    }
+
+    fn from_candidate(candidate: &str) -> Option<Self> {
+        let base = candidate.rsplit('/').next().unwrap_or(candidate);
+        match base.to_ascii_lowercase().as_str() {
+            "st" => Some(TerminalKind::St),
+            "kitty" => Some(TerminalKind::Kitty),
+            "ghostty" => Some(TerminalKind::Ghostty),
+            "alacritty" => Some(TerminalKind::Alacritty),
+            _ => None,
+        }
+    }
+}
+
+fn env_nonempty(name: &str) -> bool {
+    env::var_os(name).is_some_and(|v| !v.is_empty())
+}
+
+fn detect_terminal() -> Option<(TerminalKind, PathBuf)> {
+    // Explicit override from the shell wrapper (note-inbox.sh exports the
+    // terminal it detected so both implementations agree).
+    if let Ok(val) = env::var("NOTE_INBOX_TERMINAL") {
+        if !val.is_empty() {
+            if let Some(kind) = TerminalKind::from_candidate(&val) {
+                if let Some(path) = which_in_path(&val).or_else(|| which_in_path(kind.as_str())) {
+                    return Some((kind, path));
+                }
+            }
+        }
+    }
+
+    let mut candidates: Vec<String> = Vec::new();
+    if env_nonempty("KITTY_WINDOW_ID") {
+        candidates.push("kitty".to_string());
+    }
+    if env_nonempty("GHOSTTY_RESOURCES_DIR") {
+        candidates.push("ghostty".to_string());
+    }
+    if env_nonempty("ALACRITTY_SOCKET") {
+        candidates.push("alacritty".to_string());
+    }
+    if let Ok(v) = env::var("TERM_PROGRAM") {
+        if !v.is_empty() {
+            candidates.push(v);
+        }
+    }
+    if let Ok(v) = env::var("TERMINAL") {
+        if !v.is_empty() {
+            candidates.push(v);
+        }
+    }
+    for cand in &candidates {
+        if let Some(kind) = TerminalKind::from_candidate(cand) {
+            if let Some(path) = which_in_path(cand).or_else(|| which_in_path(kind.as_str())) {
+                return Some((kind, path));
+            }
+        }
+    }
+
+    if let Ok(term) = env::var("TERM") {
+        let kind_opt = if term.starts_with("st-") || term == "st" {
+            Some(TerminalKind::St)
+        } else if term == "xterm-kitty" {
+            Some(TerminalKind::Kitty)
+        } else if term == "xterm-ghostty" {
+            Some(TerminalKind::Ghostty)
+        } else if term == "alacritty" {
+            Some(TerminalKind::Alacritty)
+        } else {
+            None
+        };
+        if let Some(kind) = kind_opt {
+            if let Some(path) = which_in_path(kind.as_str()) {
+                return Some((kind, path));
+            }
+        }
+    }
+
+    // Fallback order matches note-inbox.sh: st, kitty, ghostty, alacritty.
+    for kind in [
+        TerminalKind::St,
+        TerminalKind::Kitty,
+        TerminalKind::Ghostty,
+        TerminalKind::Alacritty,
+    ] {
+        if let Some(path) = which_in_path(kind.as_str()) {
+            return Some((kind, path));
+        }
+    }
+    None
+}
 
 fn format_stamps() -> (String, String, String) {
     let now = Local::now();
@@ -79,12 +189,14 @@ fn pick_least_overlapping(
 }
 
 pub(crate) fn run(stamped: bool) -> bool {
-    for dep in ["kitty", "nvim"] {
-        if which_in_path(dep).is_none() {
-            eprintln!("missing dependency: {dep}");
-            return false;
-        }
+    if which_in_path("nvim").is_none() {
+        eprintln!("missing dependency: nvim");
+        return false;
     }
+    let Some((term_kind, term_path)) = detect_terminal() else {
+        eprintln!("note-inbox: no supported terminal found (st, kitty, ghostty, alacritty)");
+        return false;
+    };
 
     let notes_dir = home().join("Documents/notes/inbox");
     if fs::create_dir_all(&notes_dir).is_err() {
@@ -114,18 +226,32 @@ pub(crate) fn run(stamped: bool) -> bool {
     };
     let before = client_addresses_for_class(&initial_clients);
 
-    let spawned = Command::new("kitty")
-        .args([
-            "--class",
-            CLASS,
-            "--override",
-            "initial_window_width=87c",
-            "--override",
-            "initial_window_height=26c",
-            "nvim",
-            "+2",
-            "+startinsert!",
-        ])
+    let mut cmd = Command::new(&term_path);
+    match term_kind {
+        TerminalKind::St => {
+            cmd.args(["-c", CLASS, "-g", "87x26", "-e", "nvim", "+2", "+startinsert!"]);
+        }
+        TerminalKind::Kitty => {
+            cmd.args([
+                "--class",
+                CLASS,
+                "--override",
+                "initial_window_width=87c",
+                "--override",
+                "initial_window_height=26c",
+                "nvim",
+                "+2",
+                "+startinsert!",
+            ]);
+        }
+        TerminalKind::Ghostty => {
+            cmd.args([&format!("--class={CLASS}"), "-e", "nvim", "+2", "+startinsert!"]);
+        }
+        TerminalKind::Alacritty => {
+            cmd.args(["--class", &format!("{CLASS},{CLASS}"), "-e", "nvim", "+2", "+startinsert!"]);
+        }
+    }
+    let spawned = cmd
         .arg(&note_path)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -271,6 +397,15 @@ pub(crate) fn run(stamped: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_terminal_candidates() {
+        assert_eq!(TerminalKind::from_candidate("st"), Some(TerminalKind::St));
+        assert_eq!(TerminalKind::from_candidate("/usr/local/bin/st"), Some(TerminalKind::St));
+        assert_eq!(TerminalKind::from_candidate("KITTY"), Some(TerminalKind::Kitty));
+        assert_eq!(TerminalKind::from_candidate("alacritty"), Some(TerminalKind::Alacritty));
+        assert_eq!(TerminalKind::from_candidate("tmux"), None);
+    }
 
     #[test]
     fn picks_non_overlapping_spot_when_available() {

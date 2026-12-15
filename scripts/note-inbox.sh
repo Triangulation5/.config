@@ -90,7 +90,15 @@ if [ -r "$scripts_dir/lib/lib-rust.sh" ]; then
     source "$scripts_dir/lib/lib-rust.sh"
     rust_bin="$scripts_dir/bin/silhouette-tools"
     if rust_tools_usable && [ -x "$rust_bin" ] && "$rust_bin" note-inbox --help >/dev/null 2>&1; then
-        exec "$rust_bin" note-inbox "$@"
+        # Pass the terminal detected above so the Rust helper uses the same
+        # emulator (e.g. st) instead of assuming kitty. Fall back to the
+        # shell implementation if the helper exits non-zero (e.g. an older
+        # binary built before st support was added) rather than failing.
+        export NOTE_INBOX_TERMINAL="$TERMINAL_PATH"
+        if "$rust_bin" note-inbox "$@"; then
+            exit 0
+        fi
+        echo "note-inbox: Rust helper failed, falling back to shell implementation" >&2
     fi
 fi
 

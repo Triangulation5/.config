@@ -65,3 +65,11 @@ opencode/service.json
 **/.cargo/.global-cache
 *.rs.bk
 /scripts/bin/silhouette-tools
+
+# Personal paths / user info (reveals username and home directory structure)
+gtk-3.0/bookmarks
+user-dirs.dirs
+user-dirs.locale
+
+# User-specific app configs
+vim/.netrwhist
