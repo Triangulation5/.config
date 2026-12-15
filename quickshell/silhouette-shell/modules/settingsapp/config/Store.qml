@@ -271,6 +271,7 @@ Singleton {
             property real barHeight: 35
             property string barStyle: "theme"
             property bool barChips: false
+            property bool barOccupiedTags: true
             property real barFontScale: 1.0
             property string nightLightMode: "scheduled"
             property int nightLightTemp: 3600
@@ -426,7 +427,7 @@ Singleton {
         "eventChime", "eventNotify", "musicViz", "vizStyle", "vizFps", "mediaStyle",
         "auraOn", "auraStrength", "auraShadow",
         "gameMode",
-        "barEnabled", "barTerminalCommands", "barBottom", "barHeight", "barStyle", "barChips", "barFontScale",
+        "barEnabled", "barTerminalCommands", "barBottom", "barHeight", "barStyle", "barChips", "barOccupiedTags", "barFontScale",
         "nightLightMode", "nightLightTemp", "nightLightOnMin", "nightLightOffMin",
         "pillRestW", "pillRestH", "pillRestCorner", "pillNotchCorner", "pillHoverPad",
         "pillHoverH", "pillMixerH", "pillLauncherW", "pillLauncherH", "pillClipboardW",

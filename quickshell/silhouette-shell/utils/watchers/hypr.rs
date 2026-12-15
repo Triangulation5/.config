@@ -179,6 +179,10 @@ pub fn cmd_hypr_fullscreen() {
 }
 
 pub fn cmd_hypr_workspacerules() {
+    // openwindow/closewindow/movewindowv2 ride along so each reply's
+    // `j/workspaces` carries fresh per-workspace window counts — the bar's
+    // occupied-tag marks read them, and the first window opened on an
+    // already-existing (persistent) workspace fires no createworkspace event.
     let events = [
         "createworkspacev2",
         "destroyworkspacev2",
@@ -187,6 +191,9 @@ pub fn cmd_hypr_workspacerules() {
         "monitoraddedv2",
         "monitorremoved",
         "configreloaded",
+        "openwindow",
+        "closewindow",
+        "movewindowv2",
     ];
     run_hypr_watcher(&events, None, 50, |sock1, out| {
         let rules = hypr_query(sock1, "j/workspacerules").unwrap_or_else(|| "null".to_string());

@@ -21,7 +21,7 @@ import qs.modules.settingsapp.config
 QtObject {
     readonly property string name: "Bar & Island"
     readonly property string icon: "\u25AD"
-    readonly property string keywords: "pill bar island notch game mode pointer hover collapse auto hide strip wake minimal dwm status chips colour color font text size type scale top bottom edge placement"
+    readonly property string keywords: "pill bar island notch game mode pointer hover collapse auto hide strip wake minimal dwm status chips colour color font text size type scale top bottom edge placement occupied rectangle mark indicator windows tags open workspaces"
 
     /**
      * One row for the flag `field`, with its bounds, step and default taken from
@@ -52,6 +52,9 @@ QtObject {
               options: ["theme", "accent", "plain"], names: ["Palette", "Accent", "Plain"], reset: "theme" },
             { key: "barChips", type: "toggle", label: "Block chips",
               caption: "Sit the status readouts on a subtle rounded backdrop; the lit workspace tag keeps its own flat block either way", reset: false },
+            { key: "barOccupiedTags", type: "toggle", label: "Occupied tag marks",
+              caption: "Draw dwm's small rectangle under workspaces that have windows open on them; only shown on the minimal bar, never on the pill",
+              reset: true },
             { key: "barFontScale", type: "slider", label: "Bar text size",
               min: 0.8, max: 1.8, step: 0.05, unit: "%", displayScale: 100,
               caption: "Scales every readout on the minimal bar — tags, window title, status blocks and clock. The strip's height is Bar height, above", reset: 1.0 }

@@ -181,6 +181,12 @@ Singleton {
     /** Minimal bar look: "theme" follows the palette, "accent" fills with it, "plain" drops the backdrop. */
     property alias barStyle: adapter.barStyle
     property alias barChips: adapter.barChips
+    /**
+     * dwm's occupied-tag mark on the minimal bar: a small rectangle under the
+     * digit of every workspace that has windows open on it. Bar-only — the
+     * pill's dots never read it — and on by default, matching dwm.
+     */
+    property alias barOccupiedTags: adapter.barOccupiedTags
     property alias barFontScale: adapter.barFontScale
     property alias nightLightMode: adapter.nightLightMode
     property alias nightLightTemp: adapter.nightLightTemp
@@ -612,6 +618,8 @@ Singleton {
             property string barStyle: "theme"
             /** Subtle rounded backdrops behind the bar's status readouts. */
             property bool barChips: false
+            /** dwm's occupied-tag rectangle under workspaces with windows open (bar only). */
+            property bool barOccupiedTags: true
             /**
              * Multiplies every readout's type on the minimal bar — tags, title,
              * status blocks and clock — so the strip can be read from further

@@ -11,6 +11,17 @@ import qs.modules.bar
  * reads on it — dwm's own blocked tag, squared off rather than rounded — and the
  * idle tags are bare dim numbers beside it. Clicking a tag focuses its workspace.
  *
+ * A workspace with windows open on it also carries dwm's occupied mark,
+ * drawn the way dwm's `drawbar()` draws it: a small square tucked into the
+ * top-left corner of the tag cell (`boxs = font_h / 9` in from the corner,
+ * `boxw = font_h / 6 + 2` on a side), an outline normally and filled when
+ * the focused window is on that tag — here, the lit tag. (`Flags.barOccupiedTags`,
+ * dwm-style bar only — `BarMode.dwmStyle` gates it here on top of the flag, so
+ * the setting can never reach the pill even if this block is ever reused
+ * there.) dwm also inverts the mark and the tag for urgent windows; the bar
+ * has no urgency feed, so that half is left out rather than faked. The mark
+ * overlays the chip's padding, so it appearing never shifts the row.
+ *
  * Every tag keeps the block's padding even though only the lit one draws, and
  * each digit keeps the width it needs at the emphasized weight. That way the
  * row holds its places when the active workspace changes instead of shuffling;
@@ -30,6 +41,9 @@ Row {
 
     /** Tight: each tag carries a block's own padding on either side of the digit. */
     spacing: 2 * s
+
+    /** Occupied marks: the user's switch, and only ever in dwm style. */
+    readonly property bool marks: BarMode.dwmStyle && Flags.barOccupiedTags
 
     readonly property var range: Workspacerules.byMonitor[screenName] || []
 
@@ -55,6 +69,9 @@ Row {
             required property var modelData
 
             readonly property bool lit: String(modelData) === root.activeName
+
+            /** Windows open on this workspace, per Workspacerules' live counts. */
+            readonly property bool occupied: (Workspacerules.windowsByWorkspace[String(modelData)] || 0) > 0
 
             width: chip.implicitWidth
             height: chip.implicitHeight
@@ -84,6 +101,28 @@ Row {
                     width: tagMetrics.advanceWidth
                     horizontalAlignment: Text.AlignHCenter
                 }
+            }
+
+            /**
+             * dwm's occupied rectangle, from `drawbar()` in dwm.c:
+             * `drw_rect(drw, x + boxs, boxs, boxw, boxw, filled, invert)` with
+             * `boxs = fonts->h / 9` and `boxw = fonts->h / 6 + 2` — a small
+             * square in the tag cell's top-left corner, outlined in the tag's
+             * fg, filled when the focused client is on the tag (the lit tag
+             * here). The 12px tag font stands in for dwm's font height, and
+             * the whole expression scales by `s` so the proportions hold.
+             */
+            Rectangle {
+                visible: root.marks && tag.occupied
+                readonly property real boxs: 12 * root.s / 9
+                width: 12 * root.s / 6 + 2 * root.s
+                height: width
+                x: chip.x + boxs
+                y: chip.y + boxs
+                radius: 0
+                color: tag.lit ? BarStyle.accentInk : "transparent"
+                border.width: tag.lit ? 0 : Math.max(1, Math.round(root.s))
+                border.color: BarStyle.fg
             }
 
             MouseArea {

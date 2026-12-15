@@ -35,6 +35,13 @@ Singleton {
     property var ruledByMonitor: ({})
     /** monitorName -> workspace numbers that currently exist on it. */
     property var liveByMonitor: ({})
+    /**
+     * Workspace name -> live window count, from the same `hyprctl workspaces -j`
+     * read (its `windows` field). The bar's occupied-tag marks read this, so the
+     * count has to refresh on open/close as well as on workspace create/destroy
+     * — see the event lists below.
+     */
+    property var windowsByWorkspace: ({})
     property bool rulesPending: false
     property bool livePending: false
 
@@ -106,11 +113,13 @@ Singleton {
         if (!list)
             return;
         var map = {};
+        var wins = {};
         for (var i = 0; i < list.length; i++) {
             /** Only numbered workspaces: special/named ones are not dots. */
             var ws = parseInt(list[i].name);
             if (!(ws >= 1))
                 continue;
+            wins[String(ws)] = list[i].windows || 0;
             var mon = list[i].monitor;
             if (!mon)
                 continue;
@@ -119,6 +128,7 @@ Singleton {
             map[mon].push(ws);
         }
         root.liveByMonitor = map;
+        root.windowsByWorkspace = wins;
     }
 
     Process {
@@ -217,9 +227,14 @@ Singleton {
         target: Hyprland
         enabled: !root.useRust
         /**
-         * Only the events that change which workspaces exist or which monitor
-         * they sit on. A plain switch between existing workspaces changes
-         * neither, and re-spawning hyprctl on every switch isn't worth it.
+         * Only the events that change which workspaces exist, which monitor
+         * they sit on, or how many windows they hold. A plain switch between
+         * existing workspaces changes none of those, and re-spawning hyprctl on
+         * every switch isn't worth it. The window events are what keep the
+         * `windows` counts (and therefore the bar's occupied-tag marks) live
+         * on a workspace that already exists — opening the first window on a
+         * persistent workspace fires no createworkspace event. The Rust
+         * watcher carries the same extra events (hypr.rs, hypr-workspacerules).
          */
         function onRawEvent(event) {
             switch (event.name) {
@@ -230,6 +245,9 @@ Singleton {
             case "renameworkspace":
             case "monitoraddedv2":
             case "monitorremoved":
+            case "openwindow":
+            case "closewindow":
+            case "movewindowv2":
                 root.refresh();
                 break;
             }
