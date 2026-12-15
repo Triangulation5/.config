@@ -345,6 +345,7 @@ Singleton {
             property int notifPopupMax: 3
             property bool notifDedupe: true
             property bool notifSound: false
+            property bool notifPersist: false
             property bool liteMode: false
             property int battLowPct: 20
             property bool battShowPacks: false
@@ -441,7 +442,7 @@ Singleton {
         "pillDragOverW", "pillDragOverH", "pillGameH", "pillAutoStripH", "memorySaver", "pillSurfaceIdleTimeout",
         "cornerNotchRadius", "cornerNormalRadius", "cornerGameRadius", "motionSpeed",
         "pillCleanupSec", "pillGameUnloadMs", "pillGameSweepSec", "pillHoverGraceMs", "osdHoldMs", "notifMs", "notifLowMs",
-        "notifHistoryMax", "notifPopupMax", "notifDedupe", "notifSound", "liteMode",
+        "notifHistoryMax", "notifPopupMax", "notifDedupe", "notifSound", "notifPersist", "liteMode",
         "battLowPct", "battShowPacks", "periphLowNotify", "maxVolume", "wifiScanMs", "btScanMs",
         "calendarIdleReturnMs", "weatherRetryMs", "weatherRefreshMs", "recHistoryMax",
         "sysmonAutoTest",

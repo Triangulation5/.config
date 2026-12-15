@@ -4,6 +4,7 @@ mod cli;
 mod config;
 mod devices;
 mod display;
+mod http;
 mod hypr_ipc;
 mod launch_guard;
 mod launcher;

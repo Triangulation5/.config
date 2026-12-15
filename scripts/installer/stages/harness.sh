@@ -4,15 +4,17 @@ set -Eeuo pipefail
 # Triangulation's customized Pi configuration installer
 #
 # Usage:
-#   ./install.sh          Install configuration
-#   ./install.sh install  Install configuration
-#   ./install.sh update   Update packages and extensions
-#   ./install.sh check    Verify installation
+#   ./install.sh               Install configuration
+#   ./install.sh --dry-run     Show what would be installed, don't change anything
+#   ./install.sh install       Install configuration
+#   ./install.sh update        Update packages and extensions
+#   ./install.sh check         Verify installation
 #
 # Optional:
 #   PI_CODING_AGENT_DIR=/custom/path ./install.sh
 #   PI_HARMONY_PATH=/custom/checkout ./install.sh
 #   PI_CLAUDE_CODE_UI_PATH=/custom/checkout ./install.sh (legacy override)
+#   AUTOROUTER_PKG=git:github.com/Triangulation5/autorouter ./install.sh (optional package override)
 
 VERSION="1.3.0"
 
@@ -25,7 +27,17 @@ RAW="https://raw.githubusercontent.com/mitsuhiko/agent-stuff/main"
 PI_NOTIFY_EXTENSION="https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/examples/extensions/notify.ts"
 PDF_REPO="https://codeload.github.com/amosblomqvist/pi-config/tar.gz/refs/heads/main"
 
-MODE="${1:-install}"
+# Parse args: --dry-run may appear before or after the mode
+DRY_RUN="${DRY_RUN:-0}"
+MODE="install"
+for _arg in "$@"; do
+    case "$_arg" in
+        --dry-run) DRY_RUN=1 ;;
+        install|update|check) MODE="$_arg" ;;
+        --help|-h) MODE="help" ;;
+        *) MODE="$_arg" ;;
+    esac
+done
 
 BACKUP_DIR="$PI_DIR/backups/pi-agent-config/$(date +%Y%m%d-%H%M%S)"
 
@@ -38,9 +50,12 @@ packages=(
     "$PI_HARMONY_PKG"
 )
 
+AUTOROUTER_PKG="${AUTOROUTER_PKG:-git:github.com/Triangulation5/autorouter}"
+
 optional_packages=(
     "npm:pi-subagents"
     "npm:@tychenjiajun/pi-voice"
+    "$AUTOROUTER_PKG"
 )
 
 extensions=(
@@ -292,6 +307,18 @@ install_packages() {
     local -a selected_optional=()
 
     info "Installing Pi packages..."
+
+    if [[ "$DRY_RUN" != "0" ]]; then
+        section "DRY RUN: would install these packages:"
+        for package in "${packages[@]}"; do
+            info "  - $package"
+        done
+        for package in "${optional_packages[@]}"; do
+            info "  - $package (optional, would prompt)"
+        done
+        return 0
+    fi
+
     ensure_custom_pi_harmony
     remove_npm_pi_claude_code_ui
     remove_npm_rpiv_ask_user_question
@@ -328,6 +355,13 @@ install_packages() {
 update_packages() {
     info "Updating installed Pi packages..."
 
+    if [[ "$DRY_RUN" != "0" ]]; then
+        section "DRY RUN: would update packages:"
+        info "  - Run 'pi install $PI_HARMONY_PKG'"
+        info "  - Run 'pi update --extensions'"
+        return 0
+    fi
+
     ensure_custom_pi_harmony
     remove_npm_pi_claude_code_ui
     remove_npm_rpiv_ask_user_question
@@ -344,6 +378,14 @@ update_packages() {
 
 install_extensions() {
     info "Installing Pi extensions..."
+
+    if [[ "$DRY_RUN" != "0" ]]; then
+        section "DRY RUN: would install these extensions:"
+        for extension in "${extensions[@]}"; do
+            info "  - $EXT_DIR/$extension.ts"
+        done
+        return 0
+    fi
 
     mkdir -p "$EXT_DIR"
 
@@ -365,6 +407,13 @@ install_extensions() {
 
 install_skills() {
     info "Installing commit skill..."
+
+    if [[ "$DRY_RUN" != "0" ]]; then
+        section "DRY RUN: would install these skills:"
+        info "  - $SKILL_DIR/SKILL.md"
+        info "  - PDF Reader skill to $PDF_SKILL_DIR"
+        return 0
+    fi
 
     mkdir -p "$SKILL_DIR"
 
@@ -557,15 +606,27 @@ print_summary() {
 # Main
 
 main() {
+    if [[ "$DRY_RUN" != "0" ]]; then
+        warn "DRY RUN MODE: showing what would be installed, no changes will be made."
+    fi
+
     check_dependencies
 
     case "$MODE" in
         install)
-            ensure_pi
+            if [[ "$DRY_RUN" != "0" ]]; then
+                info "DRY RUN: would ensure pi is installed"
+            else
+                ensure_pi
+            fi
             install_packages
             install_extensions
             install_skills
-            install_pdf_reader
+            if [[ "$DRY_RUN" == "0" ]]; then
+                install_pdf_reader
+            else
+                info "DRY RUN: would install PDF Reader skill"
+            fi
             print_summary
             ;;
 
@@ -576,7 +637,11 @@ main() {
             update_packages
             install_extensions
             install_skills
-            install_pdf_reader
+            if [[ "$DRY_RUN" == "0" ]]; then
+                install_pdf_reader
+            else
+                info "DRY RUN: would install PDF Reader skill"
+            fi
             print_summary
             ;;
 
@@ -587,7 +652,7 @@ main() {
         *)
             echo "Triangulation Pi Configuration v$VERSION"
             echo
-            echo "Usage: $0 [install|update|check]"
+            echo "Usage: $0 [install|update|check] [--dry-run]"
             exit 1
             ;;
     esac

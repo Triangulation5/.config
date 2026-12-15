@@ -24,7 +24,7 @@ fi
 mkdir -p "$DIR/bin"
 
 if command -v rustc >/dev/null 2>&1; then
-    rustc --edition=2021 -O -C opt-level=3 -C panic=abort -C strip=symbols "$DIR/framepump.rs" -o "$DIR/framepump.tmp"
+    rustc --edition=2021 -O -C opt-level=3 -C panic=abort -C strip=symbols -C lto=fat -C target-cpu=native "$DIR/framepump.rs" -o "$DIR/framepump.tmp"
     mv -f "$DIR/framepump.tmp" "$DIR/framepump"
     cp "$DIR/framepump" "$DIR/bin/framepump-$ARCH.tmp"
     mv -f "$DIR/bin/framepump-$ARCH.tmp" "$DIR/bin/framepump-$ARCH"

@@ -15,6 +15,23 @@ const SIGTERM: usize = 15;
 extern "C" {
     fn prctl(option: i32, arg2: usize, arg3: usize, arg4: usize, arg5: usize) -> i32;
     fn getppid() -> i32;
+    fn malloc_trim(pad: usize) -> i32;
+}
+
+/// Long-running watcher modes allocate a little per poll forever; without
+/// this, glibc keeps every freed page in the arena and RSS never settles.
+/// A detached trimmer thread returns them to the OS every minute.
+fn spawn_malloc_trimmer() {
+    std::thread::Builder::new()
+        .name("malloc-trim".to_string())
+        .stack_size(64 * 1024)
+        .spawn(|| loop {
+            std::thread::sleep(std::time::Duration::from_secs(60));
+            unsafe {
+                malloc_trim(0);
+            }
+        })
+        .ok();
 }
 
 fn bind_to_parent(expected_parent: Option<u32>) -> std::io::Result<bool> {
@@ -92,6 +109,7 @@ fn main() {
                 std::process::exit(2);
             }
         };
+        spawn_malloc_trimmer();
         match bind_to_parent(expected_parent) {
             Ok(true) => {}
             Ok(false) => return,

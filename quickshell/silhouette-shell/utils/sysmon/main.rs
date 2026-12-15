@@ -24,6 +24,7 @@ extern "C" fn handle_sighup(_sig: c_int) {
 
 extern "C" {
     fn signal(sig: c_int, handler: usize) -> usize;
+    fn malloc_trim(pad: usize) -> c_int;
 }
 
 fn main() {
@@ -139,6 +140,11 @@ fn main() {
         if RESCAN_TEMP.swap(false, Ordering::Relaxed) || (tick > 0 && tick.is_multiple_of(150)) {
             temp_path = detect_cpu_temp();
             temp_r = temp_path.as_ref().map(|p| ReusableReader::open(p, 32));
+            // Return freed heap pages to the OS instead of retaining them
+            // for the life of this long-running sampler (~every 5 min).
+            unsafe {
+                malloc_trim(0);
+            }
         }
 
         if let Some((total, idle)) = stat_r.read().and_then(parse_proc_stat) {

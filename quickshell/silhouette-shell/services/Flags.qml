@@ -266,6 +266,7 @@ Singleton {
     property alias notifPopupMax: adapter.notifPopupMax
     property alias notifDedupe: adapter.notifDedupe
     property alias notifSound: adapter.notifSound
+    property alias notifPersist: adapter.notifPersist
     /**
      * Notification ids whose inbox row the reader has opened, comma separated.
      * A string rather than a list because the adapter has no `var` property and
@@ -746,6 +747,8 @@ Singleton {
             property bool notifDedupe: true
             /** Play a blip for each notification shown. Off by default. */
             property bool notifSound: false
+            /** Persist notification history in XDG_RUNTIME_DIR across shell reloads. Off by default. */
+            property bool notifPersist: false
             /** Open inbox rows, by notification id. See the alias above. */
             property string notifOpenEntries: ""
             /**

@@ -1,4 +1,4 @@
-use fs2::FileExt;
+use crate::proc_util::FileLockExt;
 use std::{
     fs,
     fs::{File, OpenOptions},

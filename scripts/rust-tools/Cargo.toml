@@ -8,21 +8,21 @@ name = "silhouette-tools"
 path = "src/main.rs"
 
 [dependencies]
-clap = { version = "4", features = ["derive"] }
+# No color/suggestions: smaller binary, faster startup, same CLI.
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls", "json"] }
 sha1 = "0.10"
-fs2 = "0.4"
 rand = "0.9"
 image = { version = "0.25", default-features = false, features = ["bmp", "jpeg", "png", "gif", "webp"] }
 regex = "1"
-url = "2"
 urlencoding = "2"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 flate2 = "1"
 tar = "0.4"
 zbus = "5"
+# NOTE: HTTP goes through src/http.rs (system libcurl via dlopen) and file
+# locking through proc_util::FileLockExt (flock) — no reqwest/fs2/url.
 
 [profile.release]
 opt-level = 3

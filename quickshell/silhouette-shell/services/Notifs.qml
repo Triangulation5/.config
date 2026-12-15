@@ -262,6 +262,7 @@ Singleton {
         root.userDismissed = d;
         for (var j = 0; j < live.length; j++) live[j].dismiss();
         root.history = root.history.filter(function(h) { return !gone[h.id]; });
+        root.saveHistory();
     }
 
     /**
@@ -304,6 +305,7 @@ Singleton {
         root.userDismissed = d;
         for (var j = 0; j < doomed.length; j++) doomed[j].dismiss();
         root.history = root.history.filter(function(h) { return h.app !== app; });
+        root.saveHistory();
     }
 
     function markAllSeen() {
@@ -320,6 +322,7 @@ Singleton {
         for (var j = 0; j < l.length; j++) l[j].dismiss();
         root.history = [];
         root.popups = [];
+        root.saveHistory();
     }
 
     function removePopup(n) {
@@ -389,7 +392,7 @@ Singleton {
         hooked[n.id] = true;
         root.hookedIds = hooked;
         n.closed.connect(function(reason) {
-            if (!root.userDismissed[n.id])
+            if (!root.userDismissed[n.id]) {
                 root.history = [{
                     app: (n.appName && n.appName.length) ? n.appName : "System",
                     summary: n.summary,
@@ -401,7 +404,8 @@ Singleton {
                     ts: root.arrivalMs[n.id] || Date.now(),
                     id: "h" + n.id + "-" + Date.now()
                 }].concat(root.history).slice(0, Math.max(1, Flags.notifHistoryMax));
-            else {
+                root.saveHistory();
+            } else {
                 var du = Object.assign({}, root.userDismissed);
                 delete du[n.id];
                 root.userDismissed = du;
@@ -434,6 +438,94 @@ Singleton {
         running: root.count > 0
         repeat: true
         onTriggered: root.tick++
+    }
+
+    readonly property string persistPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/silhouette-notifs.json"
+    property var pendingRestored: null
+
+    function snapshotNotif(n) {
+        return {
+            app: (n.appName && n.appName.length) ? n.appName : "System",
+            summary: n.summary,
+            body: n.body,
+            appIcon: n.appIcon,
+            desktopEntry: n.desktopEntry,
+            image: n.image,
+            urgency: n.urgency,
+            ts: root.arrivalMs[n.id] || Date.now(),
+            origId: n.id,
+            id: "h" + n.id + "-" + (root.arrivalMs[n.id] || Date.now())
+        };
+    }
+
+    function maybeRestoreHistory() {
+        if (!Flags.ready || !Flags.notifPersist || !root.pendingRestored)
+            return;
+        var parsed = root.pendingRestored;
+        root.pendingRestored = null;
+        var liveIds = {};
+        var l = root.tracked;
+        for (var i = 0; i < l.length; i++)
+            liveIds[l[i].id] = true;
+        var restored = [];
+        for (var j = 0; j < parsed.length; j++) {
+            var item = parsed[j];
+            if (item && (item.origId === undefined || !liveIds[item.origId]))
+                restored.push(item);
+        }
+        var max = Math.max(1, Flags.notifHistoryMax);
+        root.history = restored.concat(root.history).slice(0, max);
+    }
+
+    function saveHistory(justArrived) {
+        if (!Flags.ready || !Flags.notifPersist)
+            return;
+        var items = [];
+        var seen = {};
+        var l = root.tracked;
+        for (var i = 0; i < l.length; i++) {
+            seen[l[i].id] = true;
+            items.push(snapshotNotif(l[i]));
+        }
+        if (justArrived && !seen[justArrived.id])
+            items.unshift(snapshotNotif(justArrived));
+        items = items.concat(root.history).slice(0, Math.max(1, Flags.notifHistoryMax));
+        persistFile.setText(JSON.stringify(items));
+    }
+
+    FileView {
+        id: persistFile
+        path: root.persistPath
+        onLoaded: {
+            try {
+                var parsed = JSON.parse(text());
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    root.pendingRestored = parsed;
+                    root.maybeRestoreHistory();
+                }
+            } catch (e) {}
+        }
+        onLoadFailed: function(error) {
+            if (error !== FileViewError.FileNotFound)
+                console.warn("Notifs: failed to load persisted history:", error);
+        }
+    }
+
+    Connections {
+        target: Flags
+        function onReadyChanged() {
+            root.maybeRestoreHistory();
+        }
+        function onNotifPersistChanged() {
+            if (!Flags.ready)
+                return;
+            if (Flags.notifPersist) {
+                root.maybeRestoreHistory();
+                root.saveHistory();
+            } else {
+                persistFile.setText("[]");
+            }
+        }
     }
 
     NotificationServer {
@@ -470,6 +562,7 @@ Singleton {
             root.expireAt = e;
             n.tracked = true;
             root.hookClosed(n);
+            root.saveHistory(n);
             var critical = n.urgency === NotificationUrgency.Critical;
             if ((critical && Flags.dndCritical) || (!GameMode.dnd && !root.isMuted(root.appOf(n)))) {
                 /**

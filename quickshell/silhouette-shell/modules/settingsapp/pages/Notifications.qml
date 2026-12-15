@@ -8,7 +8,7 @@ import QtQuick
 QtObject {
     readonly property string name: "Notifications"
     readonly property string icon: "\u25C8"
-    readonly property string keywords: "do not disturb dnd silence silent mute popup notification alert critical urgent duplicate collapse repeat sound blip"
+    readonly property string keywords: "do not disturb dnd silence silent mute popup notification alert critical urgent duplicate collapse repeat sound blip persist persistent reload history"
 
     readonly property var groups: [
         { card: "Notifications", rows: [
@@ -21,7 +21,9 @@ QtObject {
             { key: "notifDedupe", type: "toggle", label: "Collapse repeats",
               caption: "A repeat of a notification already on screen bumps its count instead of stacking a second popup", reset: true },
             { key: "notifSound", type: "toggle", label: "Notification sound",
-              caption: "Play a blip for each notification shown", reset: false }
+              caption: "Play a blip for each notification shown", reset: false },
+            { key: "notifPersist", type: "toggle", label: "Persist notifications",
+              caption: "Keep notification history across shell reloads (clears on reboot)", reset: false }
         ]},
         { card: "Pill Flashes", rows: [
             { key: "osdTime", type: "segmented", label: "How long they stay",

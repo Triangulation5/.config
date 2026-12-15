@@ -1,0 +1,4 @@
+[build]
+# Built locally on the machine it runs on: tune for its CPU (AVX2 etc.).
+# Delete this file to build a portable binary.
+rustflags = ["-C", "target-cpu=native"]

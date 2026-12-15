@@ -1,8 +1,7 @@
-use reqwest::blocking::Client;
+use crate::http::Client;
 use std::{
     env, fs,
     path::{Path, PathBuf},
-    time::Duration,
 };
 
 pub(crate) const UA: &str = "Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/126.0";
@@ -39,11 +38,7 @@ pub(crate) fn script_dir() -> PathBuf {
 }
 
 pub(crate) fn client(timeout: u64) -> Client {
-    Client::builder()
-        .timeout(Duration::from_secs(timeout))
-        .user_agent(UA)
-        .build()
-        .unwrap_or_else(|_| Client::new())
+    Client::new(timeout)
 }
 
 pub(crate) fn expand_tilde(value: &str) -> PathBuf {

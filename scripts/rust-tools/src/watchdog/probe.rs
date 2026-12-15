@@ -92,7 +92,7 @@ pub(crate) fn resolve_instance(runtime: &Path) -> Option<u32> {
 /// Acquire a non-blocking exclusive lock file for this watchdog instance.
 /// Rust opens files with `O_CLOEXEC` on Unix, so spawned children never inherit it.
 pub(crate) fn acquire_lock(lock_path: &Path) -> Option<File> {
-    use fs2::FileExt;
+    use crate::proc_util::FileLockExt;
     let file = fs::OpenOptions::new()
         .create(true)
         .write(true)

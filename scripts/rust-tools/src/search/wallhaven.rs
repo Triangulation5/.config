@@ -3,7 +3,7 @@ use crate::{
     config::{client, state_dir},
     model::Entry,
 };
-use fs2::FileExt;
+use crate::proc_util::FileLockExt;
 use std::{
     env, fs,
     fs::{File, OpenOptions},
@@ -160,8 +160,8 @@ fn wh_fetch(query: &str, page: u32, sort: &str, extra: &str) -> serde_json::Valu
     let Ok(response) = client(15).get(url).send() else {
         return serde_json::json!([]);
     };
-    if response.status().as_u16() != 200 {
-        wh_backoff(if response.status().as_u16() == 429 {
+    if response.status() != 200 {
+        wh_backoff(if response.status() == 429 {
             120
         } else {
             60

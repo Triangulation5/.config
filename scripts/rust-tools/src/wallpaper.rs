@@ -2,7 +2,7 @@ use crate::{
     config::{flags, is_image, resolve_dir, state_dir},
     hypr_ipc, lock_ops, session, wallcolors,
 };
-use fs2::FileExt;
+use crate::proc_util::FileLockExt;
 use rand::seq::SliceRandom;
 use std::{
     ffi::OsString,

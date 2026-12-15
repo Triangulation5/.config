@@ -13,6 +13,7 @@ const O_DIRECTORY: i32 = 0o200000;
 const O_CLOEXEC: i32 = 0o2000000;
 
 extern "C" {
+    fn flock(fd: i32, operation: i32) -> i32;
     fn kill(pid: i32, sig: i32) -> i32;
     fn getuid() -> u32;
     fn open(pathname: *const c_char, flags: i32, ...) -> i32;
@@ -266,6 +267,48 @@ pub(crate) fn which_in_path(bin: &str) -> Option<PathBuf> {
 pub(crate) fn is_executable(path: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
     fs::metadata(path).is_ok_and(|m| m.is_file() && (m.permissions().mode() & 0o111) != 0)
+}
+
+/// `flock(2)`-backed exclusive locking (replaces the `fs2` crate).
+/// Locks are released automatically when the fd closes.
+#[allow(dead_code)]
+pub(crate) trait FileLockExt {
+    fn lock_exclusive(&self) -> std::io::Result<()>;
+    fn try_lock_exclusive(&self) -> std::io::Result<()>;
+    fn unlock(&self) -> std::io::Result<()>;
+}
+
+impl FileLockExt for fs::File {
+    fn lock_exclusive(&self) -> std::io::Result<()> {
+        use std::os::unix::io::AsRawFd;
+        const LOCK_EX: i32 = 2;
+        if unsafe { flock(self.as_raw_fd(), LOCK_EX) } == 0 {
+            Ok(())
+        } else {
+            Err(std::io::Error::last_os_error())
+        }
+    }
+
+    fn try_lock_exclusive(&self) -> std::io::Result<()> {
+        use std::os::unix::io::AsRawFd;
+        const LOCK_EX: i32 = 2;
+        const LOCK_NB: i32 = 4;
+        if unsafe { flock(self.as_raw_fd(), LOCK_EX | LOCK_NB) } == 0 {
+            Ok(())
+        } else {
+            Err(std::io::Error::last_os_error())
+        }
+    }
+
+    fn unlock(&self) -> std::io::Result<()> {
+        use std::os::unix::io::AsRawFd;
+        const LOCK_UN: i32 = 8;
+        if unsafe { flock(self.as_raw_fd(), LOCK_UN) } == 0 {
+            Ok(())
+        } else {
+            Err(std::io::Error::last_os_error())
+        }
+    }
 }
 
 #[cfg(test)]

@@ -90,8 +90,11 @@ pub(crate) fn download(url: &str) -> Option<PathBuf> {
         if !super::wallhaven::wh_gate(false) {
             return None;
         }
-        let parsed = url::Url::parse(url).ok()?;
-        let filename = parsed.path_segments()?.next_back()?;
+        let filename = url
+            .split(['?', '#'])
+            .next()
+            .and_then(|u| u.rsplit('/').next())
+            .filter(|name| !name.is_empty())?;
         let bytes = client(600)
             .get(url)
             .header("Referer", "https://wallhaven.cc/")

@@ -80,7 +80,13 @@ pub(crate) struct FrameQueue {
 }
 
 impl FrameQueue {
-    pub(crate) fn from_vec(buf: Vec<u8>) -> Self {
+    pub(crate) fn from_vec(mut buf: Vec<u8>) -> Self {
+        // The probe buffer may have grown to max_probe (64 MiB) with doubling
+        // overshoot; release the spare capacity so a long recording doesn't
+        // retain it. The queue only needs ~CHUNK + one frame steady-state.
+        if buf.capacity() > buf.len().saturating_mul(2).max(CHUNK) {
+            buf.shrink_to_fit();
+        }
         Self { buf, offset: 0 }
     }
 
