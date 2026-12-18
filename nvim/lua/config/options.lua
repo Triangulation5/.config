@@ -3,7 +3,15 @@ vim.cmd([[set mouse=]])
 vim.g.mapleader = " "
 
 local opt = vim.opt
-for k, v in pairs({
+-- winborder follows the Hypr style config: dwmStyle (true) = sharp, single border
+local winborder = "rounded"
+local style_path = vim.fn.expand("~/.config/hypr/modules/style.lua")
+local ok, style = pcall(dofile, style_path)
+if ok and type(style) == "table" and style.dwmStyle ~= nil then
+    winborder = style.dwmStyle and "single" or "rounded"
+end
+
+local defaults = {
     number = true, relativenumber = true,
     signcolumn = "yes",
     tabstop = 4, softtabstop = 4, shiftwidth = 4, expandtab = true,
@@ -11,12 +19,14 @@ for k, v in pairs({
     ignorecase = true, smartcase = true, hlsearch = false,
     updatetime = 50, timeoutlen = 250, -- guicursor = "a:block",
     scrolloff = 8, sidescrolloff = 8,
-    winborder = "rounded", clipboard = "unnamedplus",
+    clipboard = "unnamedplus",
     completeopt = { "menuone", "noselect" },
     pumheight = 10, swapfile = false, termguicolors = true
-}) do
+}
+for k, v in pairs(defaults) do
     opt[k] = v
 end
+opt.winborder = winborder
 
 -- Undo files, with a lazy daily sweep of anything untouched for 60+ days
 opt.undofile = true
