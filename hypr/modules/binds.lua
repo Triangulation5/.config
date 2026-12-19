@@ -1,4 +1,4 @@
-local terminal    = "st" 
+local terminal    = "st"
 local fileManager = "nautilus"
 local browser     = "firefox"
 local quickshell  = "~/.config/scripts/open-surface.sh"
@@ -14,11 +14,11 @@ hl.bind(mainMod .. " + R",         hl.dsp.exec_cmd(os.getenv("HOME") .. "/.confi
 hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + F",         hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + ALT + F",         hl.dsp.window.fullscreen())
+hl.bind(mainMod .. " + ALT + F",   hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.pseudo())
-hl.bind("ALT + Q", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/note-inbox.sh --timestamp"))
+hl.bind("ALT + Q",                 hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/note-inbox.sh --timestamp"))
 
-hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd(quickshell .. " launcher"))
+hl.bind(mainMod .. " + P",         hl.dsp.exec_cmd(quickshell .. " launcher"))
 hl.bind(mainMod .. " + N",         hl.dsp.exec_cmd(quickshell .. " link"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(quickshell .. " calendar"))
 hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/scripts/record.sh"))
@@ -31,7 +31,7 @@ hl.bind(mainMod .. " + I",         hl.dsp.exec_cmd(quickshell .. " keybinds"))
 hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd(quickshell .. " settings"))
 
 local settingsPanel = "qs -c silhouette-shell ipc call settings toggle"
-hl.bind(mainMod .. " + comma",      hl.dsp.exec_cmd(settingsPanel))
+hl.bind(mainMod .. " + comma",     hl.dsp.exec_cmd(settingsPanel))
 hl.bind(mainMod .. " + A",         hl.dsp.exec_cmd(quickshell .. " media"))
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(quickshell .. " timer"))
 hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd(quickshell .. " wallpaper"))
