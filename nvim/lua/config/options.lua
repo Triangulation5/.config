@@ -3,13 +3,7 @@ vim.cmd([[set mouse=]])
 vim.g.mapleader = " "
 
 local opt = vim.opt
--- winborder follows the Hypr style config: dwmStyle (true) = sharp, single border
 local winborder = "rounded"
-local style_path = vim.fn.expand("~/.config/hypr/modules/style.lua")
-local ok, style = pcall(dofile, style_path)
-if ok and type(style) == "table" and style.dwmStyle ~= nil then
-    winborder = style.dwmStyle and "single" or "rounded"
-end
 
 local defaults = {
     number = true, relativenumber = true,
