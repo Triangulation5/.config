@@ -121,6 +121,11 @@ Rectangle {
     onEntriesChanged: rollTick.restart()
     Component.onCompleted: rollTick.restart()
 
+    /** Bring the search input to focus. */
+    function focusSearch() {
+        search.focusSearch();
+    }
+
     color: Theme.sidebar
 
     ColumnLayout {

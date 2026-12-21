@@ -107,4 +107,11 @@ Rectangle {
             }
         }
     }
+
+    /**
+     * Bring the rail's search field's text input to focus. Pressing `/` asks for this.
+     */
+    function focusSearch() {
+        input.forceActiveFocus();
+    }
 }
