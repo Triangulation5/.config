@@ -3,6 +3,7 @@
 require("lsp.rust_analyzer")
 require("lsp.vtsls")
 require("lsp.tinymist")
+require("lsp.clangd")
 
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(ev)
