@@ -42,7 +42,6 @@ FloatingWindow {
     Panel {
         anchors.fill: parent
         open: window.open
-        focus: true
 
         Keys.onEscapePressed: window.closeRequested()
 
@@ -50,10 +49,8 @@ FloatingWindow {
             /**
              * Focus the rail's search field while the settings window is open.
              */
-            if (e.key === Qt.Key_Slash && !e.isAutoRepeat) {
-                sidebar.focusSearch();
-                e.accepted = true;
-                return;
+            if (e.key === Qt.Key_Slash && !e.isAutoRepeat && sidebar.search.focusSearch) {
+                sidebar.search.focusSearch();
             }
         }
 
