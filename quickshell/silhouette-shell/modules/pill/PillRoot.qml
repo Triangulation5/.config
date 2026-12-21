@@ -11,17 +11,12 @@ import qs.services
 import qs.modules.pill
 
 /**
- * Washi pill top shell. Each monitor carries two layer-shell windows:
- *
- *  - `reserve` is a zero-content strip that claims an exclusive zone the
- *    height of the rest pill, so tiled windows sit below the pill even while
- *    it is expanded or a surface is open — except under auto-hide, where the
- *    band stays collapsed (zone 0) so a retracted pill, transient hover
- *    reveal, or open surface floats over windows without shifting them.
- *  - `overlay` is a full-screen transparent Overlay layer hosting the single
- *    morphing pill anchored at top-centre. The pill never moves windows and is
- *    never re-parented; it just grows in place, so every surface grows out of
- *    the rest pill instead of popping up as a separate panel.
+ * The shell's persistent ModeReserve owns the per-monitor exclusive zone, so
+ * unloading this root for the bar cannot release the space under the pill.
+ * Each monitor here carries one full-screen transparent Overlay layer hosting
+ * the single morphing pill anchored at top-centre. The pill never moves windows
+ * and is never re-parented; it just grows in place, so every surface grows out
+ * of the rest pill instead of popping up as a separate panel.
  *
  * Input is routed by the window mask. While the pill is collapsed the mask is
  * the pill rect only, so the rest of the screen clicks through to windows.
@@ -45,19 +40,8 @@ ShellRoot {
      */
     readonly property var polkitBootstrap: Polkit
 
-    /**
-     * Per-monitor auto-hide reserve collapse (retracted or floating), bridged
-     * from each overlay delegate to its reserve window so the reserved band
-     * stays at zero while the pill hides or floats. Written by reassigning a
-     * fresh object so the reserve's binding re-evaluates.
-     */
-    property var pillCollapsed: ({})
-    function setPillCollapsed(mon, v) {
-        var m = {};
-        for (var k in root.pillCollapsed)
-            m[k] = root.pillCollapsed[k];
-        m[mon] = v;
-        root.pillCollapsed = m;
+    function setPillCollapsed(mon: string, v: bool): void {
+        ModeReserve.setPillCollapsed(mon, v);
     }
 
     function refresh() {
@@ -197,35 +181,6 @@ ShellRoot {
 
     function peek(mon) {
         root.peekMon = root.peekMon === mon ? "" : mon;
-    }
-
-    Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
-            id: reserve
-            required property var modelData
-            readonly property real s: modelData ? (modelData.height / 1080) * Flags.uiScale : 1
-            readonly property real topGap: 8 * Flags.topGap * s
-            readonly property real restHeight: 38 * s
-
-            /** Trimming the reserved band below the pill's bottom lets windows climb, so App gap sets the pill-to-window air without touching the desktop gaps_out. */
-            readonly property real reservedH: Math.max(0, restHeight + topGap - 12 * (1 - Flags.appGap) * s)
-
-            readonly property real gameBarH: 34 * s
-
-            screen: modelData
-            color: "transparent"
-            exclusionMode: ExclusionMode.Normal
-            exclusiveZone: Flags.gameMode ? gameBarH : (root.pillCollapsed[modelData.name] ? 0 : reservedH)
-            aboveWindows: true
-
-            anchors { top: true; left: true; right: true }
-            implicitHeight: Flags.gameMode ? gameBarH : reservedH
-
-            mask: emptyReserve
-            Region { id: emptyReserve }
-        }
     }
 
     /**

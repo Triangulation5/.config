@@ -7,9 +7,9 @@ import qs.modules.bar.blocks as Blocks
 
 /**
  * One monitor's strip: a layer-shell window pinned full width to the screen edge
- * it owns — the top by default, or the bottom when `Flags.barBottom` is set — and
- * it reserves its own band, so tiled windows start beside it the way they do
- * under the pill's reserve.
+ * it owns — the top by default, or the bottom when `Flags.barBottom` is set.
+ * The top-edge band is handed from the shell's persistent ModeReserve to this
+ * strip at the mode transition; a bottom-edge bar reserves its own band.
  *
  * Everything on it is a text readout. There is deliberately no MouseArea
  * anywhere in this module: the bar is a glance, not a control surface, and the
@@ -118,19 +118,16 @@ PanelWindow {
      * reconfigures and sixty full relayouts, which is what made the strip flicker
      * against the top edge while the windows below stair-stepped down it.
      *
-     * A compositor is handed a number and acts on it; it does not tween, and
-     * asking it to land somewhere new sixty times a second is exactly the wrong
-     * way to animate. So the reserve is claimed once, whole, and the arrival is
-     * drawn inside the window instead (see `strip`).
-     *
-     * The trade is real and worth stating: the tiled windows are now pushed down
-     * in a single step when the bar appears, rather than being carried down with
-     * the strip as it falls. One discrete relayout reads as the bar taking its
-     * band; sixty of them read as two shells fighting over the top edge.
+     * The shell keeps the reserve surface mapped across the pill/bar swap and
+     * hands its exclusive zone to this strip exactly when the pill leaves.
+     * The strip's arrival is drawn inside this fixed-size window instead (see
+     * `strip`). A bottom-edge bar owns its own zone.
      */
     implicitHeight: Math.max(1, bar.fullHeight)
 
-    exclusiveZone: implicitHeight
+    exclusiveZone: Flags.barBottom
+        ? implicitHeight
+        : (BarSwap.pillOwnsReserve ? 0 : BarSwap.reserveHeight(bar.s))
 
     /** The readouts, which arrive behind the strip rather than with it. */
     readonly property real words: BarSwap.barWords

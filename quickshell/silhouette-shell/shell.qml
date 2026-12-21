@@ -94,6 +94,11 @@ ShellRoot {
     }
 
     LazyLoader {
+        active: BarSwap.booted
+        source: Qt.resolvedUrl("modules/ModeReserve.qml")
+    }
+
+    LazyLoader {
         active: Theme.material
         source: Qt.resolvedUrl("modules/desktopwidgets/DesktopWidgets.qml")
     }

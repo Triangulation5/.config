@@ -82,6 +82,11 @@ Singleton {
     /** True only while the swap is playing. */
     readonly property bool swapping: anim.running
 
+    /** Which mode owns the shared reserve on this frame. */
+    readonly property bool pillOwnsReserve: root.swapping
+        ? (root.toBar ? root.progress < root.handoff : root.progress >= root.handoff)
+        : !root.toBar
+
     /** The whole swap, in ms. */
     readonly property int totalMs: Math.round(450 * Motion.mult)
 
@@ -133,9 +138,22 @@ Singleton {
 
     /** True while the bar's tree is worth keeping alive. */
     readonly property bool barWanted: root.barPresence > 0
+        || (root.toBar && root.swapping && root.progress >= root.handoff)
 
     /** True while the pill's tree is worth keeping alive. */
     readonly property bool pillWanted: root.pillPresence > 0
+        || (root.swapping && (root.toBar
+            ? root.progress <= root.handoff
+            : root.progress >= root.handoff))
+
+    /**
+     * The shared band claimed by the pill and the top-edge bar. Keeping one
+     * value on both sides of their handoff prevents tiled windows from being
+     * re-laid out twice, and lets the pill/app-gap settings define that space.
+     */
+    function reserveHeight(s: real): real {
+        return Math.max(0, 38 * s + 8 * Flags.topGap * s - 12 * (1 - Flags.appGap) * s);
+    }
 
     /** One slice of the clock, clamped: 0 before `a`, 1 after `b`. */
     function seg(p, a, b) {

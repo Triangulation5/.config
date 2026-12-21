@@ -94,14 +94,9 @@ Variants {
             && pill.specialView === "" && !pill.held
 
         /**
-         * Whether this monitor's reserved band is collapsed, which is what the
-         * pill falls back on when auto-hide is not in play. The dwm bar claims a
-         * band of its own the instant it starts to drop, so a pill still holding
-         * its reserve would have two exclusive zones over the same strip for the
-         * length of the swap and the tiled windows below would be shoved down
-         * and back up. Handing the band over at the same moment the pill starts
-         * leaving keeps the reserve going to whichever surface owns it, rather
-         * than to both.
+         * Whether this monitor's reserve should be collapsed in pill mode.
+         * The persistent reserve panel ignores this state during a bar swap
+         * and reads it again when the pill is the active mode.
          */
         readonly property bool bandCollapsed: overlay.autoCollapsed || overlay.leavingForBar
 
