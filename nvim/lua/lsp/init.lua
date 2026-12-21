@@ -40,4 +40,4 @@ vim.diagnostic.config({
     },
 })
 
-vim.lsp.enable({ "pyright", "ruff", "marksman", "vtsls", "tinymist", "rust_analyzer" })
+vim.lsp.enable({ "pyright", "ruff", "marksman", "vtsls", "tinymist", "rust_analyzer", "clangd" })
