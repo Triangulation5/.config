@@ -7,7 +7,7 @@ local winborder = "rounded"
 
 local defaults = {
     number = true, relativenumber = true,
-    signcolumn = "yes",
+    signcolumn = "yes", colorcolumn = "80",
     tabstop = 4, softtabstop = 4, shiftwidth = 4, expandtab = true,
     smartindent = true, breakindent = true, showtabline = 1,
     ignorecase = true, smartcase = true, hlsearch = false,
