@@ -4,7 +4,7 @@ autoload -U colors && colors
 # PS1="%B%{$fg[red]%}[%{$fg[yellow]%}%n%{$fg[green]%}@%{$fg[blue]%}%M %{$fg[magenta]%}%~%{$fg[red]%}]%{$reset_color%}$%b "
 PS1="%{$fg[magenta]%}%~%{$fg[red]%} %{$reset_color%}$%b "
 
-setopt autocd
+# setopt autocd
 stty stop undef
 setopt interactive_comments
 
@@ -46,10 +46,12 @@ export WWW_HOME="https://lite.duckduckgo.com/lite"
 alias v='nvim'
 alias vi='vim'
 alias crawl='wget --recursive --page-requisites --adjust-extension --convert-links'
-alias cc="gcc -Wall -Wextra -std=c23 -pedantic "
+alias cc='gcc -Wall -Wextra -std=c99 -pedantic '
+alias ci='copilot'
+alias ts='$HOME/.config/scripts/tmux-session-dispensary.sh'
 
 export PATH="$HOME/.local/bin:$PATH"
-command rm -rf ~/.npm ~/.w3m ~/.lyrics/ ~/.github-copilot-cli/ >/dev/null 2>&1 &!
+command rm -rf ~/.npm ~/.w3m ~/.lyrics/ ~/.our-free-model ~/.github-copilot-cli/ ~/.pki >/dev/null 2>&1 &!
 
 bindkey -s '^F' 'cd "$(dirname "$(fzf)")"\n'
 bindkey -s $'\e\C-f' '~/.config/scripts/tmux-session-dispensary.sh\n'
