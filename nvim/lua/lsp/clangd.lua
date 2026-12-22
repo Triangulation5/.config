@@ -31,3 +31,21 @@ vim.api.nvim_create_user_command("ClangdFormatSetup", function()
 end, {
     desc = "Create .clang-format in the current directory",
 })
+
+-- Configure clangd server: GNU as fallback style
+vim.lsp.config("clangd", {
+    cmd = { "clangd", "--fallback-style=GNU" },
+    filetypes = { "c", "c.doxygen", "cpp", "cpp.doxygen", "objc", "objcpp", "cuda" },
+    root_dir = function(fname)
+      return vim.fs.dirname(vim.fs.find('.git', { path = fname, upward = true })[1])
+    end,
+    single_file_support = true,
+    capabilities = {
+        textDocument = {
+            completion = {
+                editsNearCursor = true,
+            },
+        },
+        offsetEncoding = { 'utf-8', 'utf-16' },
+    },
+})
