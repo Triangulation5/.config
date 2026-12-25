@@ -36,8 +36,11 @@ end, {
 vim.lsp.config("clangd", {
     cmd = { "clangd", "--fallback-style=GNU" },
     filetypes = { "c", "c.doxygen", "cpp", "cpp.doxygen", "objc", "objcpp", "cuda" },
-    root_dir = function(fname)
-      return vim.fs.dirname(vim.fs.find('.git', { path = fname, upward = true })[1])
+    root_dir = function(bufnr, on_dir)
+        local root = vim.fs.root(bufnr, ".git")
+        if root then
+            on_dir(root)
+        end
     end,
     single_file_support = true,
     capabilities = {
